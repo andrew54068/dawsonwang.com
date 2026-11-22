@@ -72,6 +72,15 @@ export const LINK_GROUPS: readonly LinkHubGroup[] = [
         icon: 'instagram',
         accent: '#E1306C',
       },
+      {
+        id: 'linkedin',
+        label: 'LinkedIn',
+        href: 'https://www.linkedin.com/in/dawson54068/',
+        description: '工作經歷與 AI 實務分享',
+        external: true,
+        icon: 'linkedin',
+        accent: '#0A66C2',
+      },
     ],
   },
   {
