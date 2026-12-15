@@ -35,6 +35,8 @@ export const TOPICS: Topic[] = [
 // Every day loaded from 100days/content must appear here with at least one slug —
 // tests/topics.test.ts enforces that, so tag new days as they land.
 export const DAY_TOPICS: Record<number, string[]> = {
+  351: ['content-workflow', 'social-platforms'],
+  350: ['cases'],
   349: ['beginner', 'personal-workflow'],
   348: ['social-platforms', 'token-cost', 'beginner'],
   347: ['token-cost', 'personal-workflow', 'agents'],
