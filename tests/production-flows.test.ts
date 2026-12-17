@@ -60,7 +60,10 @@ describe('production-critical website flows', () => {
     for (const field of requiredFields) expect(inquiryForm).toContain(field);
     expect(inquiryForm).toMatch(/<input[^>]+type="email"[^>]+name="email"[^>]+required/s);
     expect(inquiryForm).toMatch(/<textarea[\s\S]+name="goal"[\s\S]+required[\s\S]+maxlength="300"/);
-    expect(inquiryForm).toContain("{['1-5', '6-30', '31-100', '100+'].map");
+    expect(inquiryForm).toContain("{ v: 'solo', l: '個人' }");
+    for (const size of ['1-5', '6-30', '31-100', '100+']) expect(inquiryForm).toContain(`{ v: '${size}', l: `);
+    expect(inquiryForm).toMatch(/<input[^>]+name="company"[^>]*\/>/);
+    expect(inquiryForm).not.toMatch(/<input[^>]+name="company"[^>]+required/);
     expect(inquiryForm).toContain("{ v: '300k-800k', l: '30–80 萬' }");
     expect(inquiryForm).toContain("{ v: 'this_quarter', l: '本季' }");
   });

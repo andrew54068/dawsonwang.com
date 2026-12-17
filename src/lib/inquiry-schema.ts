@@ -12,9 +12,11 @@ export const InquirySchema = z.object({
   // shared rule the client enforces too (see inquiry-client.ts) and is Zod's own
   // default email regex, so this stays behavior-identical apart from trimming.
   email: z.string().trim().pipe(z.email({ pattern: EMAIL_PATTERN }).max(EMAIL_MAX_LENGTH)),
-  company: SingleLine.min(1).max(150),
+  // Optional so individuals / freelancers can leave it blank; still trimmed,
+  // length-capped and single-line.
+  company: z.string().trim().max(150).regex(/^[^\r\n]*$/, 'no newlines allowed').optional().default(''),
   goal: z.string().min(1).max(300),
-  team_size: z.enum(['1-5', '6-30', '31-100', '100+']),
+  team_size: z.enum(['solo', '1-5', '6-30', '31-100', '100+']),
   budget: z.enum(['lt100k', '100k-300k', '300k-800k', 'gt800k']),
   timeline: z.enum(['this_month', 'this_quarter', 'exploring']),
   hp_field: z.string().refine(v => v === '', { message: 'honeypot triggered' }),
