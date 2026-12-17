@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hl from '../components/home/Hl.astro';
+import { CHECKLIST_PRICE_POINTS, formatNtd } from '../lib/workflow-fit';
+
+const title = 'AI 工作流自學檢查表';
+const description = '3 步免費自學：算出複製貼上的隱形成本、檢查 AI 額度與防失憶設定、草擬你的三明治工作流。';
+
+const checks = [
+  { id: 'handoff', label: '上下文用到 40–50% 就寫交接檔', sub: '把目前結論、決策與待辦寫成一份檔案，開新視窗讀它接手，不重貼背景。' },
+  { id: 'single-spec', label: '資料夾裡只留一份最新版規格', sub: '舊版移到封存資料夾，避免 AI 引用 V15 而不是 V16。' },
+  { id: 'folder', label: '用統一的桌面工作資料夾取代跨視窗複製貼上', sub: '讓工具直接讀寫同一個資料夾，而不是你當人肉搬運工。' },
+  { id: 'intent', label: '長任務開跑前先確認意圖', sub: '先讓 AI 複述目標、範圍與驗收標準，你點頭後才開始跑。' },
+  { id: 'sandbox', label: '先在沙盒測試，再碰正式資料', sub: '用複製出來的測試檔或測試帳號跑一輪，確認不會覆蓋重要檔案。' },
+];
+---
+<BaseLayout title={title} description={description} noindex={true} defaultTheme="stripe">
+  <section class="page-hero" aria-labelledby="wc-title">
+    <div class="wrap">
+      <p class="kicker"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>免費自學・3 步完成</p>
+      <h1 id="wc-title">先算清楚<Hl>複製貼上</Hl>花掉你多少，再決定要不要改造</h1>
+      <p class="hero-sub">不用留任何聯絡方式。所有輸入只在你的瀏覽器裡計算，不會送出。</p>
+    </div>
+  </section>
+
+  <section class="wc-sec" aria-labelledby="wc-s1-title">
+    <div class="wrap wc-narrow">
+      <div class="card">
+        <p class="card-label">Step 1</p>
+        <h2 id="wc-s1-title" class="wc-h2">複製貼上的隱形成本計算機</h2>
+        <div class="wc-fields">
+          <div class="field">
+            <label for="wc-flow">流程名稱</label>
+            <input type="text" id="wc-flow" maxlength="80" placeholder="例如：每週客戶提案初稿" />
+          </div>
+          <div class="field">
+            <label for="wc-hours">每週花在這條流程的時數</label>
+            <input type="number" id="wc-hours" min="0" max="168" step="0.5" value="6" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="wc-rate">你的時薪價值（NT$）</label>
+            <input type="number" id="wc-rate" min="0" step="100" value="1000" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="wc-summary" aria-live="polite">
+          <p><span id="wc-flow-out">這條流程</span>每月約花 <strong id="wc-month-hours">26</strong> 小時，</p>
+          <p>相當於每月 <strong id="wc-month-cost">NT$26,000</strong>、每年 <strong id="wc-year-cost">NT$312,000</strong> 的隱形成本。</p>
+          <ul class="wc-compare">
+            {CHECKLIST_PRICE_POINTS.map(price => (
+              <li data-price={price}><span>{formatNtd(price)}</span><span class="wc-compare-out">—</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wc-sec" aria-labelledby="wc-s2-title">
+    <div class="wrap wc-narrow">
+      <div class="card">
+        <p class="card-label">Step 2</p>
+        <h2 id="wc-s2-title" class="wc-h2">AI 額度與防失憶 5 項檢查</h2>
+        <ul class="wc-checks">
+          {checks.map(c => (
+            <li>
+              <label class="wc-check">
+                <input type="checkbox" data-check={c.id} />
+                <span><strong>{c.label}</strong><small>{c.sub}</small></span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <p class="wc-score" aria-live="polite">已做到 <strong id="wc-check-count">0</strong> / {checks.length} 項</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wc-sec" aria-labelledby="wc-s3-title">
+    <div class="wrap wc-narrow">
+      <div class="card">
+        <p class="card-label">Step 3</p>
+        <h2 id="wc-s3-title" class="wc-h2">草擬你的三明治工作流</h2>
+        <p class="card-text">人類守頭尾兩關，中間交給工具分工、檢查與退回重改。</p>
+        <div class="wc-fields">
+          <div class="field">
+            <label for="wc-top">上層｜開頭你確認的意圖</label>
+            <textarea id="wc-top" rows="3" maxlength="600" placeholder="例如：輸入客戶規格，確認目標受眾、語氣與不能寫錯的品牌名"></textarea>
+          </div>
+          <div class="field">
+            <label for="wc-mid">中層｜交給工具自動分工與檢查</label>
+            <textarea id="wc-mid" rows="3" maxlength="600" placeholder="例如：讀資料夾內最新版規格 → 產出初稿 → 對照檢查表 → 不合格退回重改"></textarea>
+          </div>
+          <div class="field">
+            <label for="wc-bottom">下層｜結尾你拍板驗收的標準</label>
+            <textarea id="wc-bottom" rows="3" maxlength="600" placeholder="例如：數字與規格版本一致、語氣符合品牌、我讀過後才送客戶"></textarea>
+          </div>
+        </div>
+        <div class="wc-actions">
+          <button type="button" class="btn btn-primary" id="wc-copy">複製草稿</button>
+          <button type="button" class="btn btn-soft" id="wc-print">列印／存成 PDF</button>
+        </div>
+        <p class="wc-status" id="wc-copy-status" role="status"></p>
+      </div>
+      <div class="wc-back">
+        <a href="/workflow-fit#qual-section" class="btn btn-soft"><span aria-hidden="true">←</span> 回到 4 關適配測驗</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { computeHiddenCost, coverageLabel, formatNtd } from '../lib/workflow-fit';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const flow = $<HTMLInputElement>('wc-flow');
+  const hours = $<HTMLInputElement>('wc-hours');
+  const rate = $<HTMLInputElement>('wc-rate');
+
+  function flowName(): string {
+    const name = flow?.value.trim() ?? '';
+    return name ? `「${name}」` : '這條流程';
+  }
+
+  function renderCost() {
+    if (!hours || !rate) return;
+    const cost = computeHiddenCost(Number(hours.value), Number(rate.value));
+    // textContent only: user input is never parsed as HTML.
+    const set = (id: string, text: string) => { const el = $(id); if (el) el.textContent = text; };
+    set('wc-flow-out', flowName());
+    set('wc-month-hours', String(cost.monthlyHours));
+    set('wc-month-cost', formatNtd(cost.monthlyCost));
+    set('wc-year-cost', formatNtd(cost.yearlyCost));
+    for (const { price } of cost.comparisons) {
+      const out = document.querySelector<HTMLElement>(`[data-price="${price}"] .wc-compare-out`);
+      if (out) out.textContent = coverageLabel(price, cost.monthlyCost);
+    }
+  }
+  [flow, hours, rate].forEach(el => el?.addEventListener('input', renderCost));
+  renderCost();
+
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-check]'));
+  const countEl = $('wc-check-count');
+  const renderChecks = () => { if (countEl) countEl.textContent = String(boxes.filter(b => b.checked).length); };
+  boxes.forEach(b => b.addEventListener('change', renderChecks));
+
+  function draftText(): string {
+    const val = (id: string) => ($<HTMLTextAreaElement>(id)?.value.trim() || '（未填）');
+    const cost = computeHiddenCost(Number(hours?.value), Number(rate?.value));
+    const done = boxes.filter(b => b.checked).length;
+    return [
+      `三明治工作流草稿：${flowName()}`,
+      `隱形成本：每月 ${formatNtd(cost.monthlyCost)}／每年 ${formatNtd(cost.yearlyCost)}`,
+      `防失憶檢查：${done} / ${boxes.length} 項`,
+      '',
+      `上層（開頭確認意圖）：${val('wc-top')}`,
+      `中層（工具分工與檢查）：${val('wc-mid')}`,
+      `下層（結尾拍板驗收）：${val('wc-bottom')}`,
+    ].join('\n');
+  }
+
+  const status = $('wc-copy-status');
+  $('wc-copy')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(draftText());
+      if (status) status.textContent = '已複製到剪貼簿。';
+    } catch {
+      if (status) status.textContent = '無法自動複製，請手動選取文字複製。';
+    }
+  });
+  $('wc-print')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .wc-sec { padding: clamp(20px, 3vw, 36px) 0; }
+  .wc-sec:last-of-type { padding-bottom: clamp(56px, 7vw, 96px); }
+  .wc-narrow { max-width: 820px; }
+  .wc-h2 { font-size: clamp(1.4rem, 1.1rem + .9vw, 1.9rem); margin: 6px 0 16px; }
+  .wc-fields { display: grid; gap: 18px; margin-top: 12px; }
+  .wc-summary { margin-top: 22px; padding: 18px 20px; border-radius: 22px; background: var(--bubble); line-height: 1.9; }
+  .wc-summary strong { color: var(--persimmon-text); font-size: 1.15em; }
+  .wc-compare { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .wc-compare li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-top: 6px; border-top: 1.5px dashed var(--rule); }
+  .wc-compare li > span:first-child { font-weight: 700; }
+  .wc-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .wc-check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 18px; border: 2px solid var(--rule); background: var(--paper); cursor: pointer; }
+  .wc-check input { width: 22px; height: 22px; margin-top: 3px; flex: none; accent-color: var(--leaf); }
+  .wc-check span { display: grid; gap: 2px; line-height: 1.6; }
+  .wc-check small { color: var(--muted); font-size: .95rem; }
+  .wc-score { margin-top: 14px; font-weight: 700; }
+  .wc-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .wc-status { margin-top: 10px; color: var(--leaf-text); min-height: 1.5em; }
+  .wc-back { margin-top: 24px; }
+
+  @media (max-width: 720px) {
+    .wc-actions > * { flex: 1 1 auto; }
+  }
+
+  @media print {
+    :global(.nav), :global(.footer), :global(.skip), .wc-actions, .wc-back, .wc-status { display: none !important; }
+    .wc-sec { padding: 8px 0; }
+  }
+</style>
