@@ -29,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { parseSource } from '../src/lib/parse-source';
 import { DAY_TOPICS } from '../src/data/topics';
 import { classifyDay, TOPIC_RULES, type TopicRule, type TopicScore } from './lib/day-topic-classifier';
+import { listUntrackedDayDirs } from './lib/content-guards';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE_DIR = path.resolve(HERE, '..');
@@ -57,8 +58,10 @@ export interface ContentDay { day: number; dir: string }
  * alongside the parsed number — never reconstruct it as `day${n}`.
  */
 export function listContentDays(contentDir: string): ContentDay[] {
+  const untracked = listUntrackedDayDirs(contentDir);
   return readdirSync(contentDir)
     .filter(name => /^day\d+$/.test(name))
+    .filter(name => !untracked.has(name))
     .filter(name => existsSync(path.join(contentDir, name, 'source.md')))
     .map(name => ({ day: parseInt(name.slice(3), 10), dir: name }))
     .sort((a, b) => a.day - b.day);

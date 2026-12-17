@@ -36,7 +36,6 @@ export const TOPICS: Topic[] = [
 // tests/topics.test.ts enforces that, so tag new days as they land.
 export const DAY_TOPICS: Record<number, string[]> = {
   352: ['dev-tooling', 'token-cost', 'agents'],
-  351: ['content-workflow', 'social-platforms'],
   350: ['cases'],
   349: ['beginner', 'personal-workflow'],
   348: ['social-platforms', 'token-cost', 'beginner'],
