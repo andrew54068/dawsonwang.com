@@ -37,6 +37,7 @@ export const TOPICS: Topic[] = [
 export const DAY_TOPICS: Record<number, string[]> = {
   353: ['beginner', 'token-cost', 'content-workflow'],
   352: ['dev-tooling', 'token-cost', 'agents'],
+  351: ['content-workflow', 'social-platforms'],
   350: ['cases'],
   349: ['beginner', 'personal-workflow'],
   348: ['social-platforms', 'token-cost', 'beginner'],
