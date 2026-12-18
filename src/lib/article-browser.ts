@@ -17,6 +17,7 @@ const KEYWORD_DEBOUNCE_MS = 120;
 const SEMANTIC_DEBOUNCE_MS = 350;
 const PAGEFIND_MAX_RESULTS = 50;
 const SEMANTIC_TOP_K = 30;
+const SEMANTIC_FACETED_TOP_K = 100;
 
 interface ArticleRow {
   element: HTMLElement;
@@ -31,6 +32,7 @@ interface CachedKeywordHits {
 
 interface CachedSemanticHits {
   query: string;
+  topK: number;
   hits: SemanticHit[];
 }
 
@@ -78,13 +80,20 @@ export function formatFilterSummary(state: ArticleBrowserState): string {
   return descriptions.join(' × ');
 }
 
+export function hasActiveFacets(
+  state: Pick<ArticleBrowserState, 'types' | 'topics' | 'freshness'>,
+): boolean {
+  return Boolean(state.types.length || state.topics.length || state.freshness.length);
+}
+
+export function semanticTopKForState(
+  state: Pick<ArticleBrowserState, 'types' | 'topics' | 'freshness'>,
+): number {
+  return hasActiveFacets(state) ? SEMANTIC_FACETED_TOP_K : SEMANTIC_TOP_K;
+}
+
 export function hasActiveFilters(state: ArticleBrowserState): boolean {
-  return Boolean(
-    state.query ||
-    state.types.length ||
-    state.topics.length ||
-    state.freshness.length,
-  );
+  return Boolean(state.query || hasActiveFacets(state));
 }
 
 export function setupArticleBrowser(root: HTMLElement): void {
@@ -253,6 +262,7 @@ export function setupArticleBrowser(root: HTMLElement): void {
 
   async function runSemanticSearch(state: ArticleBrowserState, seq: number): Promise<void> {
     try {
+      empty.hidden = true;
       if (!semanticWarmed) {
         setStatus('正在載入語意索引…');
         await warmUpSemantic();
@@ -260,9 +270,10 @@ export function setupArticleBrowser(root: HTMLElement): void {
         semanticWarmed = true;
       }
       setStatus('語意比對中…');
-      const hits = await semanticSearch(state.query, SEMANTIC_TOP_K);
+      const topK = semanticTopKForState(state);
+      const hits = await semanticSearch(state.query, topK);
       if (seq !== requestSeq) return;
-      cachedSemanticHits = { query: state.query, hits };
+      cachedSemanticHits = { query: state.query, topK, hits };
       applySemanticHits(state, hits);
     } catch (err) {
       if (seq !== requestSeq) return;
@@ -307,11 +318,18 @@ export function setupArticleBrowser(root: HTMLElement): void {
     refreshShareButton(state);
 
     if (state.mode === 'semantic' && state.query) {
-      if (cachedSemanticHits && cachedSemanticHits.query === state.query) {
-        applySemanticHits(state, cachedSemanticHits.hits);
+      const topK = semanticTopKForState(state);
+      if (
+        cachedSemanticHits &&
+        cachedSemanticHits.query === state.query &&
+        cachedSemanticHits.topK >= topK
+      ) {
+        applySemanticHits(state, cachedSemanticHits.hits.slice(0, topK));
         return;
       }
       clearRowDecorations();
+      setEmptyMessage();
+      empty.hidden = true;
       setStatus(semanticWarmed ? '語意比對中…' : '正在載入語意索引…');
       debounceTimer = window.setTimeout(() => {
         void runSemanticSearch(state, seq);

@@ -114,9 +114,11 @@ test('article-browser helpers extract Pagefind days, sanitize excerpts, and summ
   const {
     dayFromKeywordHit,
     formatFilterSummary,
+    hasActiveFacets,
     hasActiveFilters,
     hasLegacySearchAliases,
     safePagefindExcerptHtml,
+    semanticTopKForState,
   } = await import('../src/lib/article-browser');
 
   expect(dayFromKeywordHit({ url: '/day/186/', excerpt: 'FP16', meta: { day: '186' } })).toBe(186);
@@ -141,4 +143,10 @@ test('article-browser helpers extract Pagefind days, sanitize excerpts, and summ
   expect(hasActiveFilters(parseArticleBrowserState('?mode=semantic'))).toBe(false);
   expect(hasActiveFilters(parseArticleBrowserState('?type=fundamentals'))).toBe(true);
   expect(hasActiveFilters(parseArticleBrowserState('?q=mcp'))).toBe(true);
+
+  expect(hasActiveFacets(parseArticleBrowserState('?q=mcp&mode=semantic'))).toBe(false);
+  expect(semanticTopKForState(parseArticleBrowserState('?q=mcp&mode=semantic'))).toBe(30);
+  expect(semanticTopKForState(parseArticleBrowserState('?type=fundamentals&q=mcp&mode=semantic'))).toBe(100);
+  expect(semanticTopKForState(parseArticleBrowserState('?topic=local-llm&q=mcp&mode=semantic'))).toBe(100);
+  expect(semanticTopKForState(parseArticleBrowserState('?freshness=evergreen&q=mcp&mode=semantic'))).toBe(100);
 });

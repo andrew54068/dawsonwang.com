@@ -9,7 +9,7 @@ import Hl from '../components/home/Hl.astro';
   canonicalPathOverride="/days"
 >
   <Fragment slot="head">
-    <meta http-equiv="refresh" content="0;url=/days" />
+    <noscript><meta http-equiv="refresh" content="0;url=/days" /></noscript>
     <script is:inline>window.location.replace('/days' + window.location.search + window.location.hash);</script>
   </Fragment>
 

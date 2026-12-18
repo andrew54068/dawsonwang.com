@@ -35,8 +35,8 @@ const LinkedInStats = z.preprocess(stripNullValues, z.object({
 
 const PlatformBlock = <T extends z.ZodType>(stats: T) =>
   z.object({
-    published_at: z.string(),
-    post_url: z.url(),
+    published_at: z.string().nullish(),
+    post_url: z.url().nullish(),
     // `latest` is the current manifest shape (most recent collected snapshot);
     // `stats` is the legacy pre-consolidation shape kept for backward compatibility.
     // Both share the same field schema; `latest` wins when present.
@@ -51,36 +51,41 @@ const ManifestSchema = z.object({
   linkedin: PlatformBlock(LinkedInStats),
 });
 
-function normalizePublishedAt(value: string) {
+function normalizePublishedAt(value?: string | null): string | undefined {
+  if (!value) return undefined;
   const normalized = value.trim();
   return normalized.length > 0 ? normalized : undefined;
 }
 
+function normalizePlatform<T extends object>(
+  block: { published_at?: string | null; post_url?: string | null; latest?: T | null; stats?: T | null } | null | undefined,
+  emptyStats: T,
+): { publishedAt?: string; postUrl?: string; stats: T } | undefined {
+  if (!block) return undefined;
+  const publishedAt = normalizePublishedAt(block.published_at);
+  const postUrl = block.post_url ?? undefined;
+  const stats = block.latest ?? block.stats ?? emptyStats;
+  if (!publishedAt && !postUrl && Object.keys(stats).length === 0) return undefined;
+  return {
+    publishedAt,
+    ...(postUrl ? { postUrl } : {}),
+    stats,
+  };
+}
+
 export interface ParsedManifest {
   day: number;
-  threads?: { publishedAt?: string; postUrl: string; stats: z.infer<typeof ThreadsStats> };
-  facebook?: { publishedAt?: string; postUrl: string; stats: z.infer<typeof FacebookStats> };
-  linkedin?: { publishedAt?: string; postUrl: string; stats: z.infer<typeof LinkedInStats> };
+  threads?: { publishedAt?: string; postUrl?: string; stats: z.infer<typeof ThreadsStats> };
+  facebook?: { publishedAt?: string; postUrl?: string; stats: z.infer<typeof FacebookStats> };
+  linkedin?: { publishedAt?: string; postUrl?: string; stats: z.infer<typeof LinkedInStats> };
 }
 
 export function parseManifest(raw: unknown): ParsedManifest {
   const parsed = ManifestSchema.parse(raw);
   return {
     day: parsed.day,
-    threads: parsed.threads ? {
-      publishedAt: normalizePublishedAt(parsed.threads.published_at),
-      postUrl: parsed.threads.post_url,
-      stats: parsed.threads.latest ?? parsed.threads.stats ?? {},
-    } : undefined,
-    facebook: parsed.facebook ? {
-      publishedAt: normalizePublishedAt(parsed.facebook.published_at),
-      postUrl: parsed.facebook.post_url,
-      stats: parsed.facebook.latest ?? parsed.facebook.stats ?? {},
-    } : undefined,
-    linkedin: parsed.linkedin ? {
-      publishedAt: normalizePublishedAt(parsed.linkedin.published_at),
-      postUrl: parsed.linkedin.post_url,
-      stats: parsed.linkedin.latest ?? parsed.linkedin.stats ?? {},
-    } : undefined,
+    threads: normalizePlatform(parsed.threads, {}),
+    facebook: normalizePlatform(parsed.facebook, {}),
+    linkedin: normalizePlatform(parsed.linkedin, {}),
   };
 }

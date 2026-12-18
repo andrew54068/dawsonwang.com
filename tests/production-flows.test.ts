@@ -113,7 +113,9 @@ describe('production-critical website flows', () => {
     expect(articleBrowserClient).toContain("from './keyword-search-client'");
     expect(source('src/lib/keyword-search-client.ts')).toContain('/pagefind/pagefind.js');
     expect(articleBrowserClient).toContain('warmUpSemantic');
-    expect(articleBrowserClient).toContain('semanticSearch(state.query, SEMANTIC_TOP_K)');
+    expect(articleBrowserClient).toContain('const topK = semanticTopKForState(state);');
+    expect(articleBrowserClient).toContain('semanticSearch(state.query, topK)');
+    expect(articleBrowserClient).toContain('empty.hidden = true;');
     expect(articleBrowserClient).toContain('data-semantic-score');
   });
 
@@ -147,7 +149,7 @@ describe('production-critical website flows', () => {
 
     expect(searchPage).toContain('noindex={true}');
     expect(searchPage).toContain('canonicalPathOverride="/days"');
-    expect(searchPage).toContain('<meta http-equiv="refresh" content="0;url=/days" />');
+    expect(searchPage).toContain('<noscript><meta http-equiv="refresh" content="0;url=/days" /></noscript>');
     expect(searchPage).toContain("window.location.replace('/days' + window.location.search + window.location.hash)");
     expect(searchPage).toContain('href="/days"');
   });
