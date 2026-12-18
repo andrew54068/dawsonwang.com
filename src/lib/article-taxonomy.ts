@@ -1,5 +1,6 @@
 import classification from '../data/article-classification.json';
 import { TOPICS } from '../data/topics';
+import { DEFAULT_SEARCH_MODE, parseSearchParams, type SearchMode } from './search-params';
 
 export const ARTICLE_TYPES = [
   { slug: 'fundamentals', title: '基本觀念', blurb: '理解名詞、運作原理，以及能力與限制。' },
@@ -29,6 +30,11 @@ export interface ArticleFilters {
   topics: string[];
   freshness: string[];
   query: string;
+  mode?: SearchMode;
+}
+
+export interface ArticleBrowserState extends ArticleFilters {
+  mode: SearchMode;
 }
 
 export interface FilterableArticle {
@@ -39,12 +45,20 @@ export interface FilterableArticle {
   freshness: string[];
 }
 
+export interface ClassificationLink {
+  readonly slug: string;
+  readonly title: string;
+  readonly blurb: string;
+  axis: 'type' | 'freshness';
+  href: string;
+}
+
 export function classificationForDay(day: number): ArticleClassification | undefined {
   return (classification as Record<number, ArticleClassification>)[day];
 }
 
 export function parseArticleFilters(params: URLSearchParams): ArticleFilters {
-  const values = (key: string, vocabulary: readonly { slug: string }[]) => {
+  const values = (key: string, vocabulary: readonly { slug: string }[]): string[] => {
     const known = new Set(vocabulary.map(t => t.slug));
     return [...new Set(params.getAll(key).filter(value => known.has(value)))];
   };
@@ -52,8 +66,15 @@ export function parseArticleFilters(params: URLSearchParams): ArticleFilters {
     types: values('type', ARTICLE_TYPES),
     topics: values('topic', TOPICS),
     freshness: values('freshness', FRESHNESS),
-    query: (params.get('q') ?? '').trim().slice(0, 200),
+    query: parseSearchParams(params).query.slice(0, 200),
   };
+}
+
+export function parseArticleBrowserState(input: string | URLSearchParams): ArticleBrowserState {
+  const params = typeof input === 'string' ? new URLSearchParams(input) : input;
+  const filters = parseArticleFilters(params);
+  const { mode } = parseSearchParams(params);
+  return { ...filters, mode };
 }
 
 export function articleFilterQuery(filters: ArticleFilters): string {
@@ -61,20 +82,32 @@ export function articleFilterQuery(filters: ArticleFilters): string {
   for (const value of filters.types) params.append('type', value);
   for (const value of filters.topics) params.append('topic', value);
   for (const value of filters.freshness) params.append('freshness', value);
-  if (filters.query) params.set('q', filters.query);
+  const query = filters.query.trim().slice(0, 200);
+  if (query) params.set('q', query);
+  if (filters.mode && filters.mode !== DEFAULT_SEARCH_MODE) params.set('mode', filters.mode);
   return params.toString();
 }
 
-export function matchesArticleFilters(article: FilterableArticle, filters: ArticleFilters): boolean {
+export function matchesArticleFacets(
+  article: FilterableArticle,
+  filters: Pick<ArticleFilters, 'types' | 'topics' | 'freshness'>,
+): boolean {
   return (['types', 'topics', 'freshness'] as const).every(axis =>
     filters[axis].length === 0 || filters[axis].some(slug => article[axis].includes(slug)),
-  ) && (!filters.query || `${article.title} ${article.dayNumber}`.toLocaleLowerCase().includes(filters.query.toLocaleLowerCase()));
+  );
 }
 
-export function classificationLinksForDay(day: number) {
+export function matchesArticleFilters(article: FilterableArticle, filters: ArticleFilters): boolean {
+  return matchesArticleFacets(article, filters) && (
+    !filters.query ||
+    `${article.title} ${article.dayNumber}`.toLocaleLowerCase().includes(filters.query.toLocaleLowerCase())
+  );
+}
+
+export function classificationLinksForDay(day: number): ClassificationLink[] {
   const value = classificationForDay(day);
   return [
-    ...ARTICLE_TYPES.filter(t => value?.types.includes(t.slug)).map(t => ({ ...t, axis: 'type', href: `/days?type=${t.slug}` })),
-    ...FRESHNESS.filter(t => value?.freshness.includes(t.slug)).map(t => ({ ...t, axis: 'freshness', href: `/days?freshness=${t.slug}` })),
+    ...ARTICLE_TYPES.filter(t => value?.types.includes(t.slug)).map(t => ({ ...t, axis: 'type' as const, href: `/days?type=${t.slug}` })),
+    ...FRESHNESS.filter(t => value?.freshness.includes(t.slug)).map(t => ({ ...t, axis: 'freshness' as const, href: `/days?freshness=${t.slug}` })),
   ];
 }

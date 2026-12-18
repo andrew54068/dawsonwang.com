@@ -45,7 +45,6 @@ function isCurrent(href: string) {
       </summary>
       <nav class="menu-panel" aria-label="手機選單">
         {links.map(l => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
-        <a href="/search">搜尋</a>
         <a href="/#inquire">預約諮詢 →</a>
       </nav>
     </details>

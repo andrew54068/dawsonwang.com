@@ -7,7 +7,7 @@ const { dayNumbers } = Astro.props;
 const topics = topicsWithPosts(dayNumbers).filter(t => !['beginner', 'cases'].includes(t.slug));
 ---
 <div class="article-browser" data-article-browser>
-  <form action="/days" method="get" class="article-filters" aria-label="篩選文章">
+  <form id="search-form" action="/days" method="get" class="article-filters" aria-label="篩選文章" data-pagefind-ignore>
     <div class="filter-heading">
       <div><p class="kicker">找到現在想讀的</p><h2>從觀念到實作，選一條路。</h2></div>
       <a href="/days?type=fundamentals&freshness=evergreen" class="text-link">先讀長期適用的基本觀念 →</a>
@@ -36,16 +36,37 @@ const topics = topicsWithPosts(dayNumbers).filter(t => !['beginner', 'cases'].in
       </div>
     </fieldset>
     <div class="filter-search">
-      <label for="article-query">找標題或 Day 編號<input id="article-query" name="q" type="search" maxlength="200" placeholder="例如：量化、上下文、186" autocomplete="off" /></label>
+      <label for="article-query">搜尋標題、Day 編號、全文或語意<input id="article-query" name="q" type="search" maxlength="200" placeholder="例如：自動化、量化、上下文、186" aria-describedby="search-mode-hint" autocomplete="off" /></label>
       <button class="btn btn-sm" type="submit">套用篩選</button>
       <button class="text-link" type="button" data-clear-filters>清除篩選</button>
     </div>
+    <fieldset class="chips-field search-mode-field">
+      <legend>搜尋方式</legend>
+      <div class="chips">
+        <label class="chip">
+          <input type="radio" name="mode" value="keyword" checked />
+          <span>關鍵字</span>
+        </label>
+        <label class="chip">
+          <input type="radio" name="mode" value="semantic" />
+          <span>語意</span>
+        </label>
+      </div>
+      <p id="search-mode-hint" class="search-mode-hint">關鍵字會同時比對標題、Day 編號與全文；語意搜尋會比對意思相近的文章。</p>
+    </fieldset>
     <p class="filter-hint">同一組任選符合一項即可，不同組需同時符合。「長期參考」指核心價值較持久，細節仍可能需要更新。</p>
   </form>
   <noscript><p>啟用 JavaScript 可組合篩選；以下仍列出所有文章，也可以從<a href="/topics">分類索引</a>依主題閱讀。</p></noscript>
-  <div class="filter-results"><p data-result-count role="status" aria-live="polite">共 {dayNumbers.length} 篇文章</p><p data-filter-summary></p></div>
+  <div class="filter-results" data-pagefind-ignore>
+    <div class="filter-results-meta">
+      <p data-result-count role="status" aria-live="polite">共 {dayNumbers.length} 篇文章</p>
+      <p data-filter-summary></p>
+      <p id="search-status" class="search-status" aria-live="polite"></p>
+    </div>
+    <button id="share-link" type="button" class="btn btn-soft btn-sm" disabled>複製搜尋連結</button>
+  </div>
   <div data-filter-results><slot /></div>
-  <div class="filter-empty" data-filter-empty hidden><h3>目前沒有符合的文章。</h3><p>試著少選一組條件，或換個標題關鍵字。</p><button class="text-link" type="button" data-clear-filters>清除篩選，看看全部文章 →</button></div>
+  <div class="filter-empty" data-filter-empty hidden data-pagefind-ignore><h3>目前沒有符合的文章。</h3><p data-empty-hint>試著少選一組條件，或換個標題關鍵字。</p><button class="text-link" type="button" data-clear-filters>清除篩選，看看全部文章 →</button></div>
 </div>
 <script>
   import { setupArticleBrowser } from '../lib/article-browser';
@@ -74,10 +95,16 @@ const topics = topicsWithPosts(dayNumbers).filter(t => !['beginner', 'cases'].in
   .filter-search label { flex: 1 1 250px; min-width: 0; font-size: .9rem; color: var(--muted); }
   .filter-search input { display: block; margin-top: 7px; min-height: 48px; width: 100%; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--cream); padding: 10px 14px; font: inherit; color: var(--ink); }
   .filter-search button { min-height: 48px; cursor: pointer; }
-  .filter-hint { margin-top: 18px; color: var(--muted); font-size: .85rem; line-height: 1.8; }
-  .filter-results { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; margin: 28px 4px 14px; }
-  .filter-results > :first-child { font-weight: 700; }
-  [data-filter-summary] { color: var(--muted); font-size: .9rem; }
+  .search-mode-field { margin: 18px 0 0; }
+  .search-mode-field legend { margin-bottom: 0; font-size: .95rem; }
+  .search-mode-hint { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.7; }
+  .filter-hint { margin-top: 14px; color: var(--muted); font-size: .85rem; line-height: 1.8; }
+  .filter-results { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; margin: 28px 4px 14px; }
+  .filter-results-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; min-width: 0; }
+  .filter-results-meta > :first-child { font-weight: 700; }
+  [data-filter-summary], .search-status { color: var(--muted); font-size: .9rem; }
+  [data-filter-summary]:empty, .search-status:empty { display: none; }
+  #share-link:disabled { opacity: .45; cursor: not-allowed; transform: none; }
   .filter-empty { padding: 40px 24px; background: var(--white); border-radius: 24px; text-align: center; }
   .filter-empty p { margin: 10px 0 20px; color: var(--muted); }
   [hidden] { display: none !important; }

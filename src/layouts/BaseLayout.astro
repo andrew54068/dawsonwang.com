@@ -39,6 +39,7 @@ interface Props {
   articleAuthorUrl?: string;
   articleTags?: string[];
   noindex?: boolean;
+  canonicalPathOverride?: string;
   showNav?: boolean;
   showFooter?: boolean;
   /** Palette this route ships in the server HTML when the visitor has no stored
@@ -60,6 +61,7 @@ const {
   articleAuthorUrl,
   articleTags,
   noindex = false,
+  canonicalPathOverride,
   showNav = true,
   showFooter = true,
   defaultTheme = 'stripe',
@@ -78,7 +80,7 @@ const isArticle = type === 'article';
 const ogArticleTags = isArticle ? (articleTags ?? []).filter(t => typeof t === 'string' && t.trim().length > 0) : [];
 const fullTitle = title === SITE_NAME ? `${SITE_NAME} — AI 工具落地實踐者` : `${title} | ${SITE_NAME}`;
 const metaDescription = cleanDescription(description);
-const canonicalUrl = absoluteUrl(canonicalPath(Astro.url.pathname));
+const canonicalUrl = absoluteUrl(canonicalPath(canonicalPathOverride ?? Astro.url.pathname));
 const ogImageUrl = absoluteUrl(ogImage);
 // Emit the root Person + WebSite nodes on every indexable page so page-level JSON-LD
 // can resolve #person / #website in the generated HTML, but keep noindex utility routes
@@ -102,6 +104,7 @@ const personSameAsUrls = Array.from(new Set([...PERSON_SAME_AS_URLS, PERSON_X_UR
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <meta name="robots" content={robotsContent} />
+    <slot name="head" />
     <meta name="author" content="Dawson Wang" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang={SITE_LANGUAGE} href={canonicalUrl} />
