@@ -51,12 +51,13 @@
 //   VERCEL_TOKEN / VERCEL_PROJECT_ID / VERCEL_ORG_ID   (token also read from .env)
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 import { mergeVercelHeadersIntoConfig } from './lib/merge-output-headers';
 import { categorizeNewDays, listContentDays, resolveContentDir } from './categorize-days';
+import { listUntrackedDayDirs, verifyNoDraftMarkers } from './lib/content-guards';
 import { stagedPathsOtherThan } from './lib/git-staged';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -323,14 +324,34 @@ function seedSearchIndex(): void {
 function refreshContent(): void {
   const dst = path.join(WORKTREE, '100days', 'content');
   mkdirSync(dst, { recursive: true });
+  const untracked = [...listUntrackedDayDirs(CONTENT_SRC)].sort();
+  if (untracked.length > 0) {
+    log(`skipping untracked draft day(s): ${untracked.join(', ')}`);
+  }
   log(`rsync content ${CONTENT_SRC} → ${dst}`);
   // Trailing slashes on BOTH sides + content-scoped --delete: safe because the
   // submodule's `.git` file is a sibling of content/, never inside it.
-  run('rsync', ['-a', '--delete', '--exclude=.DS_Store', '--exclude=pending/', CONTENT_SRC + '/', dst + '/'], { capture: true });
+  run(
+    'rsync',
+    [
+      '-a',
+      '--delete',
+      '--delete-excluded',
+      '--exclude=.DS_Store',
+      '--exclude=pending/',
+      ...untracked.map((d) => `--exclude=/${d}/`),
+      CONTENT_SRC + '/',
+      dst + '/',
+    ],
+    { capture: true },
+  );
+  verifyNoDraftMarkers(dst);
 }
 
 function build(args: Args): void {
   run('yarn', ['install', '--immutable'], { cwd: WORKTREE });
+  rmSync(path.join(WORKTREE, 'dist'), { recursive: true, force: true });
+  rmSync(path.join(WORKTREE, '.vercel', 'output'), { recursive: true, force: true });
   const base = { ...process.env } as NodeJS.ProcessEnv;
   if (args.freshSemantic) {
     const cf = { ...base, CF_ACCOUNT_ID: fromEnvFile('CF_ACCOUNT_ID') ?? process.env.CF_ACCOUNT_ID ?? '', CF_API_TOKEN: fromEnvFile('CF_API_TOKEN') ?? process.env.CF_API_TOKEN ?? '' };
@@ -423,8 +444,20 @@ async function poll(day: number): Promise<void> {
   throw new Error(`${url} still not 200 after 5 min — deploy may have failed; investigate before publishing social posts`);
 }
 
+function preflightContent(args: Args): void {
+  const contentDir = resolveContentDir(CONTENT_SRC);
+  const trackedDays = listContentDays(contentDir);
+  if (args.day !== undefined && !trackedDays.some((d) => d.day === args.day)) {
+    throw new Error(
+      `day${args.day} is missing or untracked in ${CONTENT_SRC}; commit the day in 100Days before deploying.`,
+    );
+  }
+  verifyNoDraftMarkers(contentDir);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  preflightContent(args);
   const token = resolveToken(args.dryRun);
   if (!args.dryRun) ensureAuth(token); // fail fast before a multi-minute build if the token is missing/expired
 

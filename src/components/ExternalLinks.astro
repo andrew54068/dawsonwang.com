@@ -3,9 +3,9 @@ import type { ParsedManifest } from '../lib/parse-manifest';
 interface Props { manifest: ParsedManifest; }
 const { manifest } = Astro.props;
 const links: { label: string; href: string }[] = [];
-if (manifest.threads) links.push({ label: 'Threads', href: manifest.threads.postUrl });
-if (manifest.facebook) links.push({ label: 'Facebook', href: manifest.facebook.postUrl });
-if (manifest.linkedin) links.push({ label: 'LinkedIn', href: manifest.linkedin.postUrl });
+if (manifest.threads?.postUrl) links.push({ label: 'Threads', href: manifest.threads.postUrl });
+if (manifest.facebook?.postUrl) links.push({ label: 'Facebook', href: manifest.facebook.postUrl });
+if (manifest.linkedin?.postUrl) links.push({ label: 'LinkedIn', href: manifest.linkedin.postUrl });
 ---
 {links.length > 0 && (
   <div class="ext">

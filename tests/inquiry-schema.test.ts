@@ -59,3 +59,24 @@ test('rejects newlines in name', () => {
 test('rejects newlines in company', () => {
   expect(() => InquirySchema.parse({ ...valid, company: 'Acme\nEvil' })).toThrow();
 });
+
+test('accepts an empty company (individual)', () => {
+  expect(InquirySchema.parse({ ...valid, company: '' }).company).toBe('');
+});
+
+test('accepts an omitted company and defaults it to empty', () => {
+  const { company: _omit, ...rest } = valid;
+  expect(InquirySchema.parse(rest).company).toBe('');
+});
+
+test('trims a whitespace-only company to empty', () => {
+  expect(InquirySchema.parse({ ...valid, company: '   ' }).company).toBe('');
+});
+
+test('rejects company longer than 150 chars', () => {
+  expect(() => InquirySchema.parse({ ...valid, company: 'x'.repeat(151) })).toThrow();
+});
+
+test('accepts solo team_size', () => {
+  expect(InquirySchema.parse({ ...valid, team_size: 'solo' }).team_size).toBe('solo');
+});

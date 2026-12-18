@@ -6,15 +6,16 @@ import { LINK_GROUPS } from '../src/data/link-hub';
 const source = (relativePath: string) => readFileSync(path.join(process.cwd(), relativePath), 'utf8');
 
 describe('links page content', () => {
-  test('contains the four expected groups and nine supplied destinations', () => {
+  test('contains the four expected groups and ten supplied destinations', () => {
     expect(LINK_GROUPS.map(group => group.id)).toEqual(['contact', 'social', 'explore', 'collaborate']);
-    expect(LINK_GROUPS.flatMap(group => group.links)).toHaveLength(9);
+    expect(LINK_GROUPS.flatMap(group => group.links)).toHaveLength(10);
     expect(LINK_GROUPS.flatMap(group => group.links).map(link => link.href)).toEqual([
       'mailto:dawsonwang54068@gmail.com',
       'https://line.me/ti/p/~andrew54068',
       'https://www.threads.com/@dawson54068',
       'https://www.facebook.com/andrew.wang.716',
       'https://www.instagram.com/dawson54068',
+      'https://www.linkedin.com/in/dawson54068/',
       '/projects',
       '/days',
       'https://calendar.app.google/FBHsAyW6zJ529aAb6',
@@ -36,7 +37,7 @@ describe('links page content', () => {
       LINK_GROUPS.flatMap(group => group.links).map(link => [link.id, link]),
     );
 
-    for (const id of ['threads', 'facebook', 'instagram', 'consultation', 'partnership', 'email', 'line']) {
+    for (const id of ['threads', 'facebook', 'instagram', 'linkedin', 'consultation', 'partnership', 'email', 'line']) {
       expect(links[id]).toMatchObject({ external: true });
     }
   });

@@ -49,6 +49,16 @@ describe('parseSearchParams', () => {
     const params = new URLSearchParams({ keywords: 'agent', type: 'semantic' });
     expect(parseSearchParams(params)).toEqual({ query: 'agent', mode: 'semantic' });
   });
+  test('resolves legacy ?type=semantic even alongside taxonomy ?type= slugs', () => {
+    expect(parseSearchParams('?type=fundamentals&type=semantic&keywords=自動化')).toEqual({
+      query: '自動化',
+      mode: 'semantic',
+    });
+    expect(parseSearchParams('?type=fundamentals&q=量化')).toEqual({
+      query: '量化',
+      mode: 'keyword',
+    });
+  });
 });
 
 describe('normalizeMode', () => {
@@ -91,13 +101,13 @@ describe('buildSearchQuery', () => {
 });
 
 describe('buildSearchUrl', () => {
-  test('defaults to the /search path', () => {
-    expect(buildSearchUrl({ query: 'mcp', mode: 'semantic' })).toBe('/search?q=mcp&mode=semantic');
+  test('defaults to the /days path', () => {
+    expect(buildSearchUrl({ query: 'mcp', mode: 'semantic' })).toBe('/days?q=mcp&mode=semantic');
   });
 
   test('accepts an absolute base for a copyable share link', () => {
-    expect(buildSearchUrl({ query: 'mcp' }, 'https://www.dawsonwang.com/search')).toBe(
-      'https://www.dawsonwang.com/search?q=mcp',
+    expect(buildSearchUrl({ query: 'mcp' }, 'https://dawsonwang.com/days')).toBe(
+      'https://dawsonwang.com/days?q=mcp',
     );
   });
 });

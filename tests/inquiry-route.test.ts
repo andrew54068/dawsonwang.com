@@ -128,4 +128,13 @@ describe('POST /api/inquiry — Notion payload', () => {
     const props = pagesCreateMock.mock.calls[0][0].properties;
     expect(props.Email).toMatchObject({ title: [{ text: { content: 'wang@example.com' } }] });
   });
+
+  test('accepts an individual submission with no company and solo team size', async () => {
+    const res = await POST({ request: buildRequest({ company: '', team_size: 'solo' }, '8.8.8.8') } as any);
+    expect(res.status).toBe(303);
+    const props = pagesCreateMock.mock.calls[0][0].properties;
+    expect(props.Company).toEqual({ rich_text: [] });
+    expect(props['Team Size']).toEqual({ select: { name: '個人' } });
+    expect(emailsSendMock.mock.calls[0][0].subject).toBe('[Inquiry] 個人 - 王小明');
+  });
 });

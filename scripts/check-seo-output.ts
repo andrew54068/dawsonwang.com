@@ -220,7 +220,7 @@ function assertRootEntityGraph(jsonLd: string, label: string) {
   assertMatch(jsonLd, new RegExp(`"@type":"WebSite"[\\s\\S]*?"publisher":\\{"@id":"${siteUrl}/#person"\\}`), `${label} WebSite publisher → #person graph link`);
   assertMatch(jsonLd, new RegExp(`"@type":"WebSite"[\\s\\S]*?"mainEntity":\\{"@id":"${siteUrl}/#person"\\}`), `${label} WebSite mainEntity → #person graph link`);
   assertMatch(jsonLd, new RegExp(`"@type":"WebSite"[\\s\\S]*?"copyrightHolder":\\{"@id":"${siteUrl}/#person"\\}`), `${label} WebSite copyrightHolder → #person graph link`);
-  assertMatch(jsonLd, /"@type":"WebSite"[\s\S]*?"potentialAction":\{"@type":"SearchAction","target":"https:\/\/dawsonwang\.com\/search\?q=\{search_term_string\}","query-input":"required name=search_term_string"\}/, `${label} WebSite SearchAction`);
+  assertMatch(jsonLd, /"@type":"WebSite"[\s\S]*?"potentialAction":\{"@type":"SearchAction","target":"https:\/\/dawsonwang\.com\/days\?q=\{search_term_string\}","query-input":"required name=search_term_string"\}/, `${label} WebSite SearchAction`);
 }
 
 function assertOmitsRootEntityGraph(haystack: string, label: string) {
@@ -390,7 +390,7 @@ if (!existsSync(outDir)) {
     assertMatch(home, new RegExp(`"@type":"Person"[\\s\\S]*?"sameAs":\\[[^\\]]*"${escaped}"`), `home Person sameAs contains ${profileUrl}`);
   }
   assertMatch(home, /"@type":"WebSite"[^}]*"description":"/, 'home WebSite description');
-  assertMatch(home, /"@type":"WebSite"[\s\S]*?"potentialAction":\{"@type":"SearchAction","target":"https:\/\/dawsonwang\.com\/search\?q=\{search_term_string\}","query-input":"required name=search_term_string"\}/, 'home WebSite SearchAction');
+  assertMatch(home, /"@type":"WebSite"[\s\S]*?"potentialAction":\{"@type":"SearchAction","target":"https:\/\/dawsonwang\.com\/days\?q=\{search_term_string\}","query-input":"required name=search_term_string"\}/, 'home WebSite SearchAction');
   // Bidirectional Person ↔ WebSite root-graph links (PR/issue #55 — root-graph enrichment).
   assertMatch(home, /"@type":"Person"[\s\S]*?"mainEntityOfPage":\{"@id":"https:\/\/dawsonwang\.com\/#website"\}/, 'home Person mainEntityOfPage → #website graph link');
   assertMatch(home, /"@type":"WebSite"[\s\S]*?"mainEntity":\{"@id":"https:\/\/dawsonwang\.com\/#person"\}/, 'home WebSite mainEntity → #person graph link');
@@ -484,35 +484,56 @@ if (!existsSync(outDir)) {
   // BreadcrumbList @id + CollectionPage → BreadcrumbList graph link (issue #68).
   assertIncludes(allPostsJsonLd, `"@id":"${siteUrl}/days#breadcrumb"`, '/days BreadcrumbList @id');
   assertMatch(allPostsJsonLd, new RegExp(`"@type":"CollectionPage"[\\s\\S]*?"breadcrumb":\\{"@id":"${siteUrl}/days#breadcrumb"\\}`), '/days CollectionPage breadcrumb → #breadcrumb graph link');
+  assertMatch(allPostsJsonLd, /"@type":"CollectionPage"[\s\S]*?"potentialAction":\{"@type":"SearchAction","target":"https:\/\/dawsonwang\.com\/days\?q=\{search_term_string\}","query-input":"required name=search_term_string"\}/, '/days CollectionPage SearchAction');
+  assertIncludes(allPosts, 'id="search-form"', '/days unified search form');
+  assertIncludes(allPosts, 'id="article-query"', '/days search query input');
+  assertIncludes(allPosts, 'type="search"', '/days search input type');
+  assertIncludes(allPosts, 'value="keyword"', '/days keyword search mode');
+  assertIncludes(allPosts, 'value="semantic"', '/days semantic search mode');
+  assertIncludes(allPosts, 'id="share-link"', '/days share link button');
+  assertIncludes(allPosts, 'id="search-status"', '/days search status live region');
+  if (allPosts.includes('href="/search"')) fail('/days still links to retired /search UI instead of unified search');
   // Spot-check BaseLayout rel=me propagation on a non-home stable public page (issue #144).
   for (const profileUrl of expectedPersonSameAsUrls) {
     assertIncludes(allPosts, `<link rel="me" href="${profileUrl}"`, `/days rel=me ${profileUrl}`);
   }
 
+  // /search is now a noindex query-preserving redirect utility route to /days, while
+  // keeping /search/semantic-meta.json and /search/semantic-vectors.bin intact.
   const search = readGenerated('search/index.html');
-  assertTitleStack(search, 'AI 工作流文章搜尋 | Dawson Wang', 'search');
-  assertIncludes(search, `<link rel="canonical" href="${siteUrl}/search"`, 'search');
-  assertCanonicalOgUrlParity(search, 'search');
-  assertLocaleStack(search, 'search');
-  assertNonArticleSharedLayoutContract(search, '/search', 'search');
-  assertDescriptionStack(search, 'search');
+  assertTitleStack(search, 'AI 工作流文章搜尋 | Dawson Wang', '/search');
+  assertIncludes(search, `<link rel="canonical" href="${siteUrl}/days"`, '/search canonical → /days');
+  assertCanonicalOgUrlParity(search, '/search');
+  assertLocaleStack(search, '/search');
+  assertNonArticleSharedLayoutContract(search, '/days', '/search');
+  assertDescriptionStack(search, '/search');
   assertDefaultSocialCardStack(search, '/search');
-  assertMatch(search, /<meta name="description" content="從 \d+ 篇 Dawson Wang 的 AI 工具落地日誌中，用關鍵字或語意搜尋 Claude Code、MCP、automation、內容流程與團隊導入案例。"\s*\/?\s*>/, 'search meta description');
-  assertIncludes(search, 'id="search-form"', 'search form');
-  assertIncludes(search, 'type="search"', 'search form');
-  assertIncludes(search, 'value="keyword"', 'search keyword mode');
-  assertIncludes(search, 'value="semantic"', 'search semantic mode');
-  assertIncludes(search, 'id="search-results"', 'search results');
-  assertMatch(search, /<script type="application\/ld\+json"[^>]*>.*"@type":"SearchResultsPage".*<\/script>/s, '/search SearchResultsPage JSON-LD');
-  assertMatch(search, /<script type="application\/ld\+json"[^>]*>.*"@type":"BreadcrumbList".*<\/script>/s, '/search BreadcrumbList JSON-LD');
-  const searchJsonLd = extractJsonLdScript(search, '/search');
-  assertRootEntityGraph(searchJsonLd, '/search');
-  assertJsonLdInLanguage(search, 'SearchResultsPage', '/search');
-  assertIncludes(search, `"isPartOf":{"@id":"${siteUrl}/#website"}`, '/search JSON-LD isPartOf #website graph link');
-  assertMatch(search, /"target":"https:\/\/dawsonwang\.com\/search\?q=\{search_term_string\}"/, '/search SearchAction target');
-  // BreadcrumbList @id + SearchResultsPage → BreadcrumbList graph link (issue #68).
-  assertIncludes(search, `"@id":"${siteUrl}/search#breadcrumb"`, '/search BreadcrumbList @id');
-  assertMatch(search, new RegExp(`"@type":"SearchResultsPage"[\\s\\S]*?"breadcrumb":\\{"@id":"${siteUrl}/search#breadcrumb"\\}`), '/search SearchResultsPage breadcrumb → #breadcrumb graph link');
+  assertIncludes(search, '<meta name="robots" content="noindex, nofollow"', '/search noindex meta robots');
+  if (search.includes('content="index, follow')) fail('/search leaks index,follow robots directive (should be noindex,nofollow)');
+  assertOmitsRootEntityGraph(search, '/search');
+  if (/"@type":"SearchResultsPage"/.test(search)) fail('/search should omit SearchResultsPage JSON-LD on noindex redirect route');
+  assertIncludes(search, '<meta http-equiv="refresh" content="0;url=/days"', '/search meta refresh fallback');
+  assertIncludes(search, "window.location.replace('/days' + window.location.search", '/search query-preserving redirect');
+  assertIncludes(search, 'href="/days"', '/search fallback link to /days');
+
+  const expectSemanticAssets =
+    process.env.SEMANTIC_SEARCH_REQUIRED === 'true' ||
+    Boolean(process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) ||
+    existsSync(path.join(root, 'public/search/semantic-meta.json')) ||
+    existsSync(path.join(root, 'public/search/semantic-vectors.bin')) ||
+    existsSync(path.join(outDir, 'search/semantic-meta.json')) ||
+    existsSync(path.join(outDir, 'search/semantic-vectors.bin'));
+  if (expectSemanticAssets) {
+    for (const assetName of ['semantic-meta.json', 'semantic-vectors.bin']) {
+      const generatedAsset = path.join(outDir, 'search', assetName);
+      if (!existsSync(generatedAsset)) {
+        fail(`Missing generated semantic search asset: ${path.relative(root, generatedAsset)}`);
+      }
+    }
+    note('semantic search assets verified under search/ (semantic-meta.json, semantic-vectors.bin)');
+  } else {
+    note('public/search semantic index not present in unauthenticated build; search/ asset copy check skipped');
+  }
 
   const speaking = readGenerated('speaking/index.html');
   assertTitleStack(speaking, 'AI 講師 · 企業內訓與教師研習 | Dawson Wang', '/speaking');
@@ -773,13 +794,12 @@ if (!existsSync(outDir)) {
   }
   const sitemapTopicCount = Array.from(sitemap.matchAll(/<loc>https:\/\/dawsonwang\.com\/topics\/[^<]+<\/loc>/g)).length;
   if (sitemapTopicCount !== activeTopics.length) fail(`Sitemap topic URL count mismatch: ${sitemapTopicCount}/${activeTopics.length}`);
-  assertIncludes(sitemap, `<loc>${siteUrl}/search</loc>`, 'sitemap');
+  if (sitemap.includes(`${siteUrl}/search`)) fail('sitemap.xml leaks /search redirect route (should be excluded)');
   assertSitemapEntry(sitemap, '/', '1.0', 'weekly');
   assertSitemapEntry(sitemap, '/cases', '0.9', 'weekly');
   assertSitemapEntry(sitemap, '/projects', '0.9', 'weekly');
   assertSitemapEntry(sitemap, '/speaking', '0.9', 'weekly');
   assertSitemapEntry(sitemap, '/business-registration', '0.7', 'yearly');
-  assertSitemapEntry(sitemap, '/search', '0.5', 'monthly');
   assertSitemapEntry(sitemap, '/days', '0.9', 'daily', latestPublishedAt);
   assertSitemapEntry(sitemap, '/topics', '0.7', 'weekly', latestPublishedAt);
   assertSitemapEntry(sitemap, '/rss.xml', '0.6', 'daily', latestPublishedAt);
@@ -806,10 +826,11 @@ if (!existsSync(outDir)) {
 
   const llms = readGenerated('llms.txt');
   assertIncludes(llms, '# Dawson Wang', 'llms.txt');
-  for (const llmsCorePath of ['/', '/projects', '/business-registration', '/days', '/topics', '/search']) {
+  for (const llmsCorePath of ['/', '/projects', '/business-registration', '/days', '/topics']) {
     const expectedUrl = llmsCorePath === '/' ? `${siteUrl}/` : `${siteUrl}${llmsCorePath}`;
     assertIncludes(llms, expectedUrl, `llms.txt core page ${llmsCorePath}`);
   }
+  if (llms.includes(`${siteUrl}/search`)) fail('llms.txt leaks /search redirect route (should be excluded)');
   assertIncludes(llms, `${siteUrl}/rss.xml`, 'llms.txt rss link');
   if (latestDay) assertIncludes(llms, `${siteUrl}/day/${latestDay}`, 'llms.txt');
   for (const topic of activeTopics) {
@@ -917,12 +938,13 @@ if (!existsSync(outDir)) {
   if (sitemap.includes(`${siteUrl}/404`)) fail('sitemap.xml leaks /404 (should be excluded)');
   if (llms.includes(`${siteUrl}/404`)) fail('llms.txt leaks /404 (should be excluded)');
   // Internal-link assertions: 404 page must navigate back into the content graph (no dead end).
-  for (const href of ['href="/"', 'href="/days"', 'href="/topics"', 'href="/search"']) {
+  for (const href of ['href="/"', 'href="/days"', 'href="/topics"', 'href="/days#article-query"']) {
     assertIncludes(notFound, href, `/404 navigation link ${href}`);
   }
+  if (notFound.includes('href="/search"')) fail('/404 still links to retired /search instead of /days#article-query');
   // Guard against an accidental global flip: indexable pages must still emit index,follow.
   assertIncludes(home, 'content="index, follow', 'home robots index,follow (regression guard)');
-  assertIncludes(search, 'content="index, follow', '/search robots index,follow (regression guard)');
+  assertIncludes(allPosts, 'content="index, follow', '/days robots index,follow (regression guard)');
 }
 
 for (const line of notes) console.log(`✓ ${line}`);

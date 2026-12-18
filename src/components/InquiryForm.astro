@@ -12,7 +12,7 @@
       <div class="sec-head">
         <p class="eyebrow">預約諮詢</p>
         <h2 id="inquire-title">告訴我你想用 AI<br>解決什麼。</h2>
-        <p class="sec-sub">填表後 1–2 個工作日內回覆。合適會附上預約連結；不合適會直接說。</p>
+        <p class="sec-sub">企業導入、團隊內訓，或個人／接案工作流改造都可以填。1–2 個工作日內回覆；合適會附上預約連結，不合適也會直接說。</p>
       </div>
       <div class="me-card">
         <img src="/dawson.webp" width="640" height="800" loading="lazy" decoding="async" alt="Dawson Wang 正式形象照" />
@@ -42,21 +42,27 @@
       </div>
 
       <div class="field">
-        <label for="inq-company">公司 / 組織<span class="req">必填</span></label>
-        <input type="text" name="company" id="inq-company" required maxlength="150" autocomplete="organization" />
+        <label for="inq-company">公司／組織或身分<span class="opt">選填</span></label>
+        <input type="text" name="company" id="inq-company" maxlength="150" autocomplete="organization" placeholder="例如：某某公司、個人工作室、獨立顧問（個人可留空）" />
       </div>
 
       <div class="field">
         <label for="inq-goal">想用 AI 做什麼？<span class="req">必填</span></label>
-        <textarea name="goal" id="inq-goal" required maxlength="300" rows="4" aria-describedby="goal-hint" placeholder="例如：每天要從 LINE 群組整理客戶需求，很花時間⋯"></textarea>
+        <textarea name="goal" id="inq-goal" required maxlength="300" rows="4" aria-describedby="goal-hint" placeholder="例如：每天要從 LINE 群組整理客戶需求；或個人每週跨視窗複製貼上改稿，想整理成固定流程⋯"></textarea>
         <p class="hint" id="goal-hint">最多 300 字（目前 <span id="inq-goal-count">0</span> 字）</p>
       </div>
 
       <fieldset class="chips-field">
-        <legend>團隊規模</legend>
+        <legend>身分 / 團隊規模</legend>
         <div class="chips">
-          {['1-5', '6-30', '31-100', '100+'].map(v => (
-            <label class="chip"><input type="radio" name="team_size" value={v} required /><span>{v}</span></label>
+          {[
+            { v: 'solo', l: '個人' },
+            { v: '1-5', l: '1–5 人' },
+            { v: '6-30', l: '6–30 人' },
+            { v: '31-100', l: '31–100 人' },
+            { v: '100+', l: '100+ 人' },
+          ].map(o => (
+            <label class="chip"><input type="radio" name="team_size" value={o.v} required /><span>{o.l}</span></label>
           ))}
         </div>
       </fieldset>
@@ -103,6 +109,9 @@
 <style>
   /* Honeypot — present for bots, invisible to people. */
   .hp-field { display: none; }
+
+  /* Optional-field marker, spaced like the global .req badge. */
+  .opt { margin-left: 6px; font-weight: 500; font-size: .9rem; color: var(--muted); }
 
   /* The two script-driven status elements E's stylesheet doesn't define. */
   .email-hint,

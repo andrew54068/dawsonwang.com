@@ -60,7 +60,10 @@ describe('production-critical website flows', () => {
     for (const field of requiredFields) expect(inquiryForm).toContain(field);
     expect(inquiryForm).toMatch(/<input[^>]+type="email"[^>]+name="email"[^>]+required/s);
     expect(inquiryForm).toMatch(/<textarea[\s\S]+name="goal"[\s\S]+required[\s\S]+maxlength="300"/);
-    expect(inquiryForm).toContain("{['1-5', '6-30', '31-100', '100+'].map");
+    expect(inquiryForm).toContain("{ v: 'solo', l: '個人' }");
+    for (const size of ['1-5', '6-30', '31-100', '100+']) expect(inquiryForm).toContain(`{ v: '${size}', l: `);
+    expect(inquiryForm).toMatch(/<input[^>]+name="company"[^>]*\/>/);
+    expect(inquiryForm).not.toMatch(/<input[^>]+name="company"[^>]+required/);
     expect(inquiryForm).toContain("{ v: '300k-800k', l: '30–80 萬' }");
     expect(inquiryForm).toContain("{ v: 'this_quarter', l: '本季' }");
   });
@@ -93,17 +96,27 @@ describe('production-critical website flows', () => {
     expect(dayPage).toMatch(/\.day-date\s*\{[^}]*color: var\(--muted\)/);
   });
 
-  test('search page supports both keyword and semantic search modes', () => {
-    const searchPage = source('src/pages/search.astro');
+  test('/days article browser supports both keyword and semantic search modes alongside taxonomy facets', () => {
+    const daysPage = source('src/pages/days.astro');
+    const articleBrowser = source('src/components/ArticleBrowser.astro');
+    const articleBrowserClient = source('src/lib/article-browser.ts');
 
-    expect(searchPage).toContain('id="search-form"');
-    expect(searchPage).toContain('type="search"');
-    expect(searchPage).toContain('value="keyword" checked');
-    expect(searchPage).toContain('value="semantic"');
-    expect(searchPage).toContain('loadPagefind');
-    expect(searchPage).toContain("from '../lib/keyword-search-client'");
+    expect(daysPage).not.toContain('href="/search"');
+    expect(daysPage).toContain('target: `${SITE_URL}/days?q={search_term_string}`');
+    expect(articleBrowser).toContain('id="search-form"');
+    expect(articleBrowser).toContain('id="article-query"');
+    expect(articleBrowser).toContain('type="search"');
+    expect(articleBrowser).toContain('value="keyword" checked');
+    expect(articleBrowser).toContain('value="semantic"');
+    expect(articleBrowser).toContain('id="search-status"');
+    expect(articleBrowserClient).toContain('loadPagefind');
+    expect(articleBrowserClient).toContain("from './keyword-search-client'");
     expect(source('src/lib/keyword-search-client.ts')).toContain('/pagefind/pagefind.js');
-    expect(searchPage).toContain('semanticSearch(q, 15)');
+    expect(articleBrowserClient).toContain('warmUpSemantic');
+    expect(articleBrowserClient).toContain('const topK = semanticTopKForState(state);');
+    expect(articleBrowserClient).toContain('semanticSearch(state.query, topK)');
+    expect(articleBrowserClient).toContain('empty.hidden = true;');
+    expect(articleBrowserClient).toContain('data-semantic-score');
   });
 
   test('keyword index uses the deployed client root so result URLs do not contain /client/', () => {
@@ -112,32 +125,43 @@ describe('production-critical website flows', () => {
     expect(scripts.build).toContain('yarn search:keyword');
   });
 
-  test('search page keeps query + mode in a shareable URL', () => {
+  test('/days article browser keeps facets + query + mode in a shareable URL with pushState for facets and replaceState for search', () => {
+    const articleBrowser = source('src/components/ArticleBrowser.astro');
+    const articleBrowserClient = source('src/lib/article-browser.ts');
+
+    // Deep links (?q= / ?keywords= / ?mode= / facets) hydrate the form on load...
+    expect(articleBrowserClient).toContain('parseArticleBrowserState(window.location.search)');
+    expect(articleBrowserClient).toContain('parseSearchParams');
+    expect(articleBrowserClient).toContain('setMode(state.mode)');
+    // Facet checkboxes & clear push history entries; typing & mode switches replaceState.
+    expect(articleBrowserClient).toContain("checkboxes.forEach(input => input.addEventListener('change', () => update(false)))");
+    expect(articleBrowserClient).toContain("modeRadios.forEach(radio => radio.addEventListener('change', () => update(true)))");
+    expect(articleBrowserClient).toContain("query.addEventListener('input', () => update(true))");
+    expect(articleBrowserClient).toContain("window.history.replaceState(null, '', url)");
+    expect(articleBrowserClient).toContain("window.history.pushState(null, '', url)");
+    expect(articleBrowserClient).toContain("window.addEventListener('popstate'");
+    expect(articleBrowser).toContain('id="share-link"');
+    expect(articleBrowserClient).toContain('navigator.clipboard.writeText(window.location.href)');
+  });
+
+  test('/search route redirects to /days while preserving query params and hash under noindex', () => {
     const searchPage = source('src/pages/search.astro');
 
-    // Deep links (?q= / ?keywords= / ?mode=) hydrate the form on load...
-    expect(searchPage).toContain('parseSearchParams(window.location.search)');
-    expect(searchPage).toContain('setMode(state.mode)');
-    // ...and every keystroke / mode switch writes the state back into the URL.
-    expect(searchPage).toContain('buildSearchUrl(currentState()');
-    expect(searchPage).toContain("input.addEventListener('input', schedule)");
-    expect(searchPage).toContain("r.addEventListener('change', schedule)");
-    // replaceState, never pushState: typing is a filter, not a navigation, so
-    // Back must still return to whatever page the visitor arrived from.
-    expect(searchPage).toContain("window.history.replaceState(null, '', url)");
-    expect(searchPage).not.toContain('pushState');
-    expect(searchPage).toContain("window.addEventListener('popstate'");
-    expect(searchPage).toContain('id="share-link"');
-    expect(searchPage).toContain('navigator.clipboard.writeText(link)');
+    expect(searchPage).toContain('noindex={true}');
+    expect(searchPage).toContain('canonicalPathOverride="/days"');
+    expect(searchPage).toContain('<noscript><meta http-equiv="refresh" content="0;url=/days" /></noscript>');
+    expect(searchPage).toContain("window.location.replace('/days' + window.location.search + window.location.hash)");
+    expect(searchPage).toContain('href="/days"');
   });
 
   test('navigation exposes core production journeys', () => {
     const nav = source('src/components/Nav.astro');
     const footer = source('src/components/Footer.astro');
 
-    for (const href of ['href="/"', 'href="/days"', 'href="/topics"', 'href="/search"', 'href="/#inquire"']) {
+    for (const href of ['href="/"', 'href="/days"', 'href="/topics"', 'href="/#inquire"']) {
       expect(`${nav}\n${footer}`).toContain(href);
     }
+    expect(`${nav}\n${footer}`).not.toContain('href="/search"');
     expect(footer).toContain('社群與其他入口');
     expect(footer).toContain(
       'href="/links?utm_source=site&utm_medium=footer&utm_campaign=navigation&utm_content=links-hub"',

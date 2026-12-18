@@ -149,7 +149,7 @@ export const PROJECTS: Project[] = [
     kind: 'Site Feature',
     stack: ['Pagefind', 'Embeddings', 'Astro'],
     days: [139],
-    demo: '/search',
+    demo: '/days?mode=semantic#article-query',
     demoLabel: '試搜看看 →',
   },
   {
