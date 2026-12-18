@@ -1,9 +1,9 @@
 /**
- * Shareable /search URL state.
+ * Shareable /days search URL state.
  *
- * `q` stays canonical because it is baked into the WebSite / SearchResultsPage
+ * `q` stays canonical because it is baked into the WebSite / CollectionPage
  * SearchAction JSON-LD (see lib/seo.ts). `keywords` and `query` are accepted on
- * read so a hand-typed or hand-edited link still lands on a populated result set.
+ * read so a hand-typed or legacy `/search` link still lands on a populated result set.
  */
 
 export type SearchMode = 'keyword' | 'semantic';
@@ -17,7 +17,6 @@ export interface SearchState {
 
 /** First match wins, so a link carrying both `q` and `keywords` resolves to `q`. */
 const QUERY_KEYS = ['q', 'keywords', 'query'] as const;
-const MODE_KEYS = ['mode', 'type'] as const;
 
 const SEMANTIC_ALIASES = new Set([
   'semantic',
@@ -46,12 +45,23 @@ function firstValue(params: URLSearchParams, keys: readonly string[]): string | 
   return null;
 }
 
+function resolveMode(params: URLSearchParams): SearchMode {
+  const explicitMode = params.get('mode');
+  if (explicitMode !== null && explicitMode.trim()) {
+    return normalizeMode(explicitMode);
+  }
+  for (const typeValue of params.getAll('type')) {
+    if (normalizeMode(typeValue) === 'semantic') return 'semantic';
+  }
+  return DEFAULT_SEARCH_MODE;
+}
+
 /** `?keywords=自動化&type=semantic` -> `{ query: '自動化', mode: 'semantic' }` */
 export function parseSearchParams(input: string | URLSearchParams): SearchState {
   const params = toParams(input);
   return {
     query: firstValue(params, QUERY_KEYS) ?? '',
-    mode: normalizeMode(firstValue(params, MODE_KEYS)),
+    mode: resolveMode(params),
   };
 }
 
@@ -69,7 +79,7 @@ export function buildSearchQuery(state: Partial<SearchState>): string {
   return serialized ? `?${serialized}` : '';
 }
 
-/** `/search?q=…&mode=semantic` — pass an absolute `base` for a copyable link. */
-export function buildSearchUrl(state: Partial<SearchState>, base = '/search'): string {
+/** `/days?q=…&mode=semantic` — pass an absolute `base` for a copyable link. */
+export function buildSearchUrl(state: Partial<SearchState>, base = '/days'): string {
   return `${base}${buildSearchQuery(state)}`;
 }

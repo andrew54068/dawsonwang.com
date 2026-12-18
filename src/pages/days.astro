@@ -28,6 +28,11 @@ const daysCollectionJsonLd = {
   isPartOf: { '@id': `${SITE_URL}/#website` },
   about: { '@id': `${SITE_URL}/#person` },
   breadcrumb: { '@id': `${daysUrl}#breadcrumb` },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE_URL}/days?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
   mainEntity: {
     '@type': 'ItemList',
     numberOfItems: sorted.length,
@@ -53,7 +58,6 @@ const daysBreadcrumbJsonLd = breadcrumbJsonLd([
       <p class="hero-sub">共 {days.length} 篇，依日期倒序。理解原理、找一套方法，或看看工具的實測結果；依你現在需要的方式閱讀。</p>
       <p class="page-links">
         <a class="text-link" href="/topics">依主題瀏覽 <span aria-hidden="true">→</span></a>
-        <a class="text-link" href="/search">搜尋文章 <span aria-hidden="true">→</span></a>
       </p>
     </div>
   </section>

@@ -1,5 +1,10 @@
 import { test, expect } from 'vitest';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { loadAllDays } from '../src/lib/content-loader';
 import { parseManifest } from '../src/lib/parse-manifest';
+import { publishedAtForManifest } from '../src/lib/publish-metadata';
 
 test('parses full manifest with all platforms', () => {
   const raw = {
@@ -113,4 +118,91 @@ test('prefers the current latest snapshot over a legacy stats block when both ar
   };
   const result = parseManifest(raw);
   expect(result.threads?.stats.views).toBe(9000);
+});
+
+test('tolerates unposted platform blocks with null published_at and null post_url without discarding the manifest', () => {
+  const raw = {
+    day: 348,
+    threads: {
+      published_at: '2026-12-14T19:49:49.911Z',
+      post_url: 'https://www.threads.com/@dawson54068/post/DTest348',
+      latest: { views: 310, likes: 9, reposts: null, replies: null, quotes: null, follows: null, collected_at: '2026-12-15T00:00:00.000Z' },
+    },
+    facebook: {
+      published_at: null,
+      post_url: null,
+      latest: { reactions: null, comments: null, shares: null, reach: null, saves: null, views: null, collected_at: null },
+    },
+    linkedin: {
+      published_at: null,
+      post_url: null,
+      latest: { impressions: null, reactions: null, comments: null, collected_at: null },
+    },
+  };
+  const result = parseManifest(raw);
+  expect(result.day).toBe(348);
+  expect(result.threads?.publishedAt).toBe('2026-12-14T19:49:49.911Z');
+  expect(result.threads?.postUrl).toBe('https://www.threads.com/@dawson54068/post/DTest348');
+  expect(result.threads?.stats).toEqual({ views: 310, likes: 9 });
+  expect(result.facebook).toBeUndefined();
+  expect(result.linkedin).toBeUndefined();
+  expect(publishedAtForManifest(result)).toBe('2026-12-14T19:49:49.911Z');
+});
+
+test('keeps platform postUrl when published_at is null while preserving publishedAt fallback order', () => {
+  const day319 = parseManifest({
+    day: 319,
+    threads: {
+      published_at: '2026-11-14T18:32:26.000Z',
+      post_url: 'https://www.threads.com/@dawson54068/post/Dfu21-rEdJ7',
+    },
+    facebook: {
+      published_at: null,
+      post_url: 'https://www.facebook.com/reel/1495662035781880/',
+    },
+  });
+  expect(day319.threads?.publishedAt).toBe('2026-11-14T18:32:26.000Z');
+  expect(day319.facebook?.publishedAt).toBeUndefined();
+  expect(day319.facebook?.postUrl).toBe('https://www.facebook.com/reel/1495662035781880/');
+  expect(publishedAtForManifest(day319)).toBe('2026-11-14T18:32:26.000Z');
+
+  const timestampWithoutUrl = parseManifest({
+    day: 326,
+    threads: { published_at: null, post_url: null },
+    facebook: { published_at: null, post_url: 'https://www.facebook.com/reel/1495662035781880/' },
+    linkedin: { published_at: '2026-11-21T19:20:40.000Z', post_url: null },
+  });
+  expect(timestampWithoutUrl.threads).toBeUndefined();
+  expect(timestampWithoutUrl.facebook?.postUrl).toBe('https://www.facebook.com/reel/1495662035781880/');
+  expect(timestampWithoutUrl.linkedin?.publishedAt).toBe('2026-11-21T19:20:40.000Z');
+  expect(timestampWithoutUrl.linkedin?.postUrl).toBeUndefined();
+  expect(publishedAtForManifest(timestampWithoutUrl)).toBe('2026-11-21T19:20:40.000Z');
+});
+
+test('loadAllDays retains day manifest when unposted platforms contain null fields', async () => {
+  const tmp = await mkdtemp(path.join(tmpdir(), 'manifest-null-loader-'));
+  const dayDir = path.join(tmp, 'day348');
+  try {
+    await mkdir(dayDir, { recursive: true });
+    await writeFile(path.join(dayDir, 'source.md'), 'Day 348 測試文章\n\n測試內文內容超過十個字以上。', 'utf8');
+    await writeFile(
+      path.join(dayDir, 'publish-manifest.json'),
+      JSON.stringify({
+        day: 348,
+        threads: {
+          published_at: '2026-12-14T19:49:49.911Z',
+          post_url: 'https://www.threads.com/@dawson54068/post/DTest348',
+        },
+        facebook: { published_at: null, post_url: null },
+        linkedin: { published_at: null, post_url: null },
+      }),
+      'utf8',
+    );
+    const days = await loadAllDays(tmp);
+    expect(days).toHaveLength(1);
+    expect(days[0]?.manifest?.day).toBe(348);
+    expect(publishedAtForManifest(days[0]?.manifest)).toBe('2026-12-14T19:49:49.911Z');
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
 });

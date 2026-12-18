@@ -3,7 +3,7 @@ import { SITE_URL } from '../lib/seo';
 import { topicsWithPosts, daysForTopic } from '../lib/topics';
 import { latestDefinedPublishedAt, publishedAtForManifest } from '../lib/publish-metadata';
 
-function escapeXml(value: string) {
+function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -12,7 +12,7 @@ function escapeXml(value: string) {
     .replace(/'/g, '&apos;');
 }
 
-function entry(path: string, priority: string, changefreq: string, lastmod?: string) {
+function entry(path: string, priority: string, changefreq: string, lastmod?: string): string {
   const loc = `${SITE_URL}${path}`;
   return [
     '  <url>',
@@ -24,13 +24,13 @@ function entry(path: string, priority: string, changefreq: string, lastmod?: str
   ].filter(Boolean).join('\n');
 }
 
-export async function GET() {
+export async function GET(): Promise<Response> {
   const days = await getCollection('days');
   const validDayNumbers = days.map(day => day.data.dayNumber);
   const topics = topicsWithPosts(validDayNumbers);
   const dayPublishedAtByNumber = new Map(days.map(day => [day.data.dayNumber, publishedAtForManifest(day.data.manifest)]));
   const latestPublishedAt = latestDefinedPublishedAt(dayPublishedAtByNumber.values());
-  const topicPublishedAt = (slug: string) => latestDefinedPublishedAt(
+  const topicPublishedAt = (slug: string): string | undefined => latestDefinedPublishedAt(
     daysForTopic(slug, validDayNumbers).map(dayNumber => dayPublishedAtByNumber.get(dayNumber))
   );
 
@@ -42,7 +42,6 @@ export async function GET() {
     entry('/business-registration', '0.7', 'yearly'),
     entry('/days', '0.9', 'daily', latestPublishedAt),
     entry('/topics', '0.7', 'weekly', latestPublishedAt),
-    entry('/search', '0.5', 'monthly'),
     entry('/rss.xml', '0.6', 'daily', latestPublishedAt),
     ...topics.map(topic => entry(`/topics/${topic.slug}`, '0.7', 'weekly', topicPublishedAt(topic.slug))),
     ...days
