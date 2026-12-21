@@ -18,6 +18,7 @@ export async function GET(): Promise<Response> {
     `- [Case collection](${SITE_URL}/cases): practical AI examples with illustrations, results, limits, article links, and live demos`,
     `- [Projects](${SITE_URL}/projects): portfolio — side projects built during the Day 1–${latest[0]?.data.dayNumber ?? days.length} build log (MCP servers, Claude Code plugins, a macOS driver, automation bots, web apps, most with public source) plus the public-record reach charts`,
     `- [Speaking](${SITE_URL}/speaking): AI lecturer profile — hospital staff training, vocational high school teacher workshops, and Ministry of Health-supported AI courses, with public slide decks`,
+    `- [Tech profile](${SITE_URL}/tech-profile): technical capabilities, 9-year full-stack/native engineering track record, 2026 enterprise contracts, and live system screenshots (Prelude A2A, Devtown 3D/2D, MicDrop)`,
     `- [Business registration guide](${SITE_URL}/business-registration): Taiwan sole proprietorship setup timeline with sanitized field notes, costs, lead times, tax obligations, and common pitfalls`,
     `- [All posts](${SITE_URL}/days): daily AI workflow implementation notes with taxonomy filters, keyword search, and semantic search`,
     `- [Topics](${SITE_URL}/topics): posts grouped by AI workflow themes`,

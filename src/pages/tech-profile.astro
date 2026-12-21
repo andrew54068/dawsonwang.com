@@ -1,0 +1,876 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  CAREER_TIMELINE,
+  ENTERPRISE_CASES,
+  POLAROID_PHOTOS,
+  TECH_PROFILE_META,
+  TECH_PROFILE_STICKERS,
+  TECH_SHOWCASES,
+  TECH_STACK_BOXES,
+  TRAINING_CARDS,
+  TRAINING_SCALE_PILLS,
+} from '../data/tech-profile';
+import { SITE_URL, absoluteUrl, breadcrumbJsonLd } from '../lib/seo';
+
+const techProfileUrl = absoluteUrl('/tech-profile');
+
+const techProfileJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': `${techProfileUrl}#profilepage`,
+  name: TECH_PROFILE_META.title,
+  description: TECH_PROFILE_META.description,
+  url: techProfileUrl,
+  inLanguage: 'zh-Hant-TW',
+  isPartOf: { '@id': `${SITE_URL}/#website` },
+  about: { '@id': `${SITE_URL}/#person` },
+  mainEntity: { '@id': `${SITE_URL}/#person` },
+  breadcrumb: { '@id': `${techProfileUrl}#breadcrumb` },
+  primaryImageOfPage: absoluteUrl(TECH_PROFILE_META.portraitSrc),
+};
+
+const techProfileBreadcrumbJsonLd = breadcrumbJsonLd([
+  { name: 'Home', url: '/' },
+  { name: 'Tech Profile', url: '/tech-profile' },
+], techProfileUrl);
+
+const JUMP_SECTIONS = [
+  { id: 'capabilities', label: '系統畫面與技術佐證' },
+  { id: 'enterprise', label: '2026 企業實績' },
+  { id: 'training', label: '授課與社群實景' },
+  { id: 'timeline', label: '9 年工程資歷' },
+];
+---
+<BaseLayout
+  title={TECH_PROFILE_META.title}
+  description={TECH_PROFILE_META.description}
+  ogImage={TECH_PROFILE_META.portraitSrc}
+  ogImageWidth={TECH_PROFILE_META.portraitWidth}
+  ogImageHeight={TECH_PROFILE_META.portraitHeight}
+  ogImageAlt={TECH_PROFILE_META.portraitAlt}
+  structuredData={[techProfileJsonLd, techProfileBreadcrumbJsonLd]}
+>
+  <div class="tp-warm">
+
+    <!-- ═══ Hero ═══ -->
+    <section class="hero" aria-labelledby="tp-hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker load" style="--d:0">
+            <svg class="icon" aria-hidden="true"><use href="#i-leaf" /></svg>
+            資策會合作講師 · 企業 AI 內訓顧問 · TrAIgon 踹共 AI 小聚主辦人
+          </p>
+
+          <h1 id="tp-hero-title" class="load" style="--d:1">
+            王宇和<span class="en-subname">（拐子 · Dawson Wang）</span><br />
+            把前瞻 AI 與全端工程，變成真正能落地的<span class="hl-wrap"><span class="hl">社群與系統<svg class="hl-line" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><path class="draw draw-in" pathLength="1" d="M5 20C48 11 108 7 195 13" /><path class="draw draw-in" pathLength="1" d="M28 30c46-6 104-7 150-3" /></svg></span>。</span>
+          </h1>
+
+          <p class="hero-sub load" style="--d:2">
+            國立臺灣師範大學電機工程學系畢業，具備 <strong>9 年跨國軟體產品研發（Web / macOS / iOS / Cloud）與全端系統架構經驗</strong>。2026 年相繼創立<strong>隨宇科技工作室（7 月）</strong>與<strong>格源有限公司（10 月）</strong>，一年內完成<strong>多案 NT$ 50 萬＋級別企業系統建置、品牌旅行社 AI 雲端自動化平台、大型醫療體系 7 場巡迴企業 AI 內訓與資策會（III）合作授課</strong>，並獲 <strong>NVIDIA × MSI 微星科技</strong>官方邀請擔任技術內容合作創作者。
+          </p>
+
+          <ul class="hero-trust load" style="--d:3">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span><strong>經濟部產業人才能力鑑定（iPAS）「AI 應用規劃師（中級）」</strong>國家級認證通過</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>自有研發<strong>《Prelude》A2A 媒合引擎</strong>、<strong>《Devtown》3D 空間視覺化平台</strong>與<strong>《MicDrop》macOS 原生軟體</strong></span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span>具備跨國 <strong>6.8 萬 MAU 產品（99.9% 穩定度）</strong>、<strong>第三方金流與金融支付 API 串接</strong>實戰經驗</span></li>
+          </ul>
+
+          <div class="hero-ctas load" style="--d:4">
+            <a class="btn btn-primary" href="#capabilities">看實作系統畫面佐證 <span class="arr" aria-hidden="true">↓</span></a>
+            <a class="btn btn-soft" href="/projects">瀏覽線上作品集 <span aria-hidden="true">→</span></a>
+            <button type="button" class="btn btn-soft tp-print-btn" data-print-btn>列印 PDF</button>
+          </div>
+
+          <nav class="tags tp-jump load" style="--d:4" aria-label="章節導覽" data-pagefind-ignore>
+            {JUMP_SECTIONS.map(sec => (
+              <a class="tag" href={`#${sec.id}`}>{sec.label}</a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="hero-portrait-col load-photo">
+          <figure class="photo-frame">
+            <div class="photo-inner">
+              <img
+                src={TECH_PROFILE_META.portraitSrc}
+                width={TECH_PROFILE_META.portraitWidth}
+                height={TECH_PROFILE_META.portraitHeight}
+                fetchpriority="high"
+                decoding="async"
+                alt={TECH_PROFILE_META.portraitAlt}
+              />
+            </div>
+            <figcaption class="photo-caption">
+              <strong>王宇和（拐子）Dawson Wang</strong>
+              <span>格源有限公司 ＆ 隨宇科技工作室 負責人</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <ul class="stickers" aria-label="核心實績數據">
+          {TECH_PROFILE_STICKERS.map((sticker, index) => (
+            <li class="sticker load-pop" style={`--d:${index}`}>
+              <p class="num">{sticker.num}<small>{sticker.unit}</small></p>
+              <p class="lbl">{sticker.label}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══ Section 1: 3 Core Technical Showcases ═══ -->
+    <section class="band" id="capabilities" aria-labelledby="cap-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">三大核心技術命題 ＆ 真實系統畫面佐證</p>
+          <h2 id="cap-title">不是紙上談兵的概念提案，<br />每一項都有已開發完成的真實系統畫面可驗證。</h2>
+          <p class="sec-sub">
+            為什麼能確保「Agent-to-Agent 多代理人資源媒合」、「3D 互動空間與通勤導覽地圖」以及「跨平台系統整合與金流／授權營運」如期高品質落地？以下皆為王宇和於 2026 年親自設計與開發之實際運作畫面（點擊圖片均可放大檢視）：
+          </p>
+        </div>
+
+        <div class="showcase-stack">
+          {TECH_SHOWCASES.map(item => (
+            <article
+              id={item.id}
+              class:list={[
+                'showcase-card',
+                'reveal',
+                'scroll-mt-24',
+                { 'showcase-featured': item.featured, reverse: item.reverse },
+              ]}
+              data-reveal
+            >
+              {item.badge && <span class="svc-badge">{item.badge}</span>}
+              <div class="showcase-copy">
+                <div class="showcase-head">
+                  <div class="svc-num">
+                    <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ring" /></svg>{item.number}
+                  </div>
+                  <h3>{item.titleLines[0]}<br />{item.titleLines[1]}</h3>
+                </div>
+                <p class="svc-line">{item.summary}</p>
+                <span class="svc-proof-tag"><svg class="icon" aria-hidden="true"><use href="#i-spark" /></svg>{item.proofTag}</span>
+                <ul class="svc-list">
+                  {item.bullets.map(bullet => (
+                    <li>
+                      <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                      <span><strong>{bullet.lead}</strong>：{bullet.body}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="showcase-visual" data-gallery={item.galleryId}>
+                {item.shots.length > 1 && (
+                  <div class="shot-tabs" role="tablist">
+                    {item.shots.map((shot, idx) => (
+                      <button
+                        type="button"
+                        class:list={['shot-tab', { active: idx === 0 }]}
+                        data-shot-tab
+                        data-gallery-target={item.galleryId}
+                        data-shot-index={idx}
+                      >
+                        {shot.tabLabel}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div
+                  class="window-frame"
+                  role="button"
+                  tabindex="0"
+                  aria-label={`放大檢視 ${item.windowTitle}`}
+                  data-gallery-lightbox={item.galleryId}
+                >
+                  <div class="window-bar">
+                    <div class="win-dots"><span></span><span></span><span></span></div>
+                    <span class="win-title">{item.windowTitle}</span>
+                    <span class="win-zoom-hint">🔍 點擊放大</span>
+                  </div>
+                  {item.shots.map((shot, idx) => (
+                    <img
+                      class:list={['shot-img', { active: idx === 0 }]}
+                      src={shot.src}
+                      width={shot.width}
+                      height={shot.height}
+                      loading="lazy"
+                      decoding="async"
+                      data-caption={shot.caption}
+                      alt={shot.alt}
+                    />
+                  ))}
+                </div>
+                {item.captionLink ? (
+                  <p class="shot-caption">
+                    {item.captionLink.prefix}
+                    <a class="text-link" href={item.captionLink.href} target="_blank" rel="noopener">{item.captionLink.label}</a>
+                    {item.captionLink.suffix}
+                  </p>
+                ) : (
+                  <p class="shot-caption" id={`cap-${item.galleryId}`}>{item.shots[0]?.caption}</p>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Section 2: 2026 Enterprise Contracts ═══ -->
+    <section class="sec" id="enterprise" aria-labelledby="ent-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">近一年（2026）代表性企業合作實績</p>
+          <h2 id="ent-title">獲億元級工程大廠、法律顧問機構與品牌旅行社簽約信賴的交付實力。</h2>
+          <p class="sec-sub">
+            以下為王宇和主理團隊於 2026 年簽約執行之代表性 B2B 企業系統與技術顧問專案（依保密原則隱去客戶公司全名，僅揭露產業量體與架構範疇）：
+          </p>
+        </div>
+
+        <div class="card-grid">
+          {ENTERPRISE_CASES.map((item, index) => (
+            <article class="card tp-card reveal" data-reveal style={`--i:${index % 2}`}>
+              <div class="card-top">
+                <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href={`#i-${item.icon}`} /></svg>{item.kicker}</span>
+                <span class={`tag tag-${item.badgeVariant}`}>{item.badge}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p class="card-sub">{item.subtitle}</p>
+              <p class="card-text" set:html={item.descriptionHtml} />
+              <div class="card-foot">
+                {item.tags.map(tag => <span class="tag">{tag}</span>)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Section 3: III Lecturer, In-House Training & Community ═══ -->
+    <section class="band" id="training" aria-labelledby="train-title">
+      <div class="wrap">
+        <div class="training-head">
+          <div class="sec-head">
+            <p class="eyebrow">資策會合作講師 × 企業 AI 內訓 × 雙社群主辦實景</p>
+            <h2 id="train-title">懂底層技術，更懂如何把實體社群辦熱絡、把新科技教到人人會用。</h2>
+            <p class="sec-sub">
+              2026 年在企業內訓、國家級機構合作授課、國際算力大廠體驗合作與實體社群策展上累積高密度實戰紀錄（點擊現場照片可放大檢視）：
+            </p>
+          </div>
+          <ul class="scale-pills" aria-label="授課與社群規模">
+            {TRAINING_SCALE_PILLS.map(pill => (
+              <li><b>{pill.value}</b> {pill.label}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="polaroid-strip reveal" data-reveal>
+          {POLAROID_PHOTOS.map(photo => (
+            <figure
+              class="polaroid-card"
+              role="button"
+              tabindex="0"
+              aria-label={`放大檢視 ${photo.caption}`}
+              data-lightbox-src={photo.src}
+              data-lightbox-cap={photo.lightboxCaption}
+            >
+              <img
+                src={photo.src}
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                decoding="async"
+                alt={photo.alt}
+              />
+              <figcaption>{photo.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <div class="card-grid">
+          {TRAINING_CARDS.map((card, index) => (
+            <article class="card tp-card reveal" data-reveal style={`--i:${index % 2}`}>
+              <span class="card-kicker"><svg class="icon" aria-hidden="true"><use href={`#i-${card.icon}`} /></svg>{card.kicker}</span>
+              <h3 class="tp-train-h3">{card.title}</h3>
+              <ul class="bullet-list">
+                {card.bulletsHtml.map(bullet => (
+                  <li>
+                    <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
+                    <span set:html={bullet} />
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Section 4: 9-Year Career Timeline & Tech Stack ═══ -->
+    <section class="sec" id="timeline" aria-labelledby="tl-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">九年完整軟體工程與創業顧問軌跡</p>
+          <h2 id="tl-title">從跨國產品核心工程師，到獨立創辦兩間科技顧問與軟體事業。</h2>
+        </div>
+
+        <div class="timeline-list reveal" data-reveal>
+          {CAREER_TIMELINE.map(row => (
+            <div class="tl-row">
+              <div>
+                <p class="tl-date">{row.date}</p>
+                <p class="tl-org">
+                  {row.orgLines.map((line, idx) => (
+                    <>
+                      {idx > 0 && <br />}
+                      {line}
+                    </>
+                  ))}
+                </p>
+              </div>
+              <div>
+                <h3 class="tl-role">{row.role}</h3>
+                <p class="tl-desc" set:html={row.descriptionHtml} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="stack-grid reveal" data-reveal>
+          {TECH_STACK_BOXES.map(box => (
+            <div class="stack-box">
+              <h4>{box.title}</h4>
+              <div class="tags">
+                {box.tags.map(tag => (
+                  <span class:list={['tag', tag.variant ? `tag-${tag.variant}` : undefined]}>{tag.label}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Closing CTA ═══ -->
+    <section class="band" aria-labelledby="tp-cta-title">
+      <div class="wrap">
+        <div class="sec-head center">
+          <p class="eyebrow">技術顧問與系統合作</p>
+          <h2 id="tp-cta-title">有系統整合、AI 導入或<br />企業內訓需求？</h2>
+          <p class="sec-sub">從客製化軟體與 AI 自動化架構，到企業團隊賦能授課，歡迎直接預約 30 分鐘聊聊你的題目。</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="/#inquire">預約 30 分鐘諮詢 <span class="arr" aria-hidden="true">→</span></a>
+          <a class="text-link" href="/speaking">看企業內訓實績 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/projects">看開源側專案 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Screen Image Lightbox Modal -->
+    <div class="lightbox" id="tp-lightbox" role="dialog" aria-modal="true" aria-label="放大檢視圖片" hidden>
+      <button type="button" class="lightbox-close" id="tp-lightbox-close" aria-label="關閉放大檢視">✕</button>
+      <img id="tp-lightbox-img" src="" alt="" />
+      <p class="lightbox-cap" id="tp-lightbox-cap"></p>
+    </div>
+
+  </div>
+</BaseLayout>
+
+<script>
+  (() => {
+    const lightbox = document.getElementById('tp-lightbox');
+    const lightboxImg = document.getElementById('tp-lightbox-img') as HTMLImageElement | null;
+    const lightboxCap = document.getElementById('tp-lightbox-cap');
+    const lightboxClose = document.getElementById('tp-lightbox-close');
+
+    function openLightbox(src: string, caption: string) {
+      if (!lightbox || !lightboxImg || !lightboxCap) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = caption;
+      lightboxCap.textContent = caption;
+      lightbox.hidden = false;
+      lightbox.classList.add('open');
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.remove('open');
+      lightbox.hidden = true;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-shot-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const galleryId = btn.dataset.galleryTarget;
+        const idx = Number(btn.dataset.shotIndex ?? '0');
+        if (!galleryId || Number.isNaN(idx)) return;
+        const root = document.querySelector(`[data-gallery="${galleryId}"]`);
+        if (!root) return;
+        root.querySelectorAll('[data-shot-tab]').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        const imgs = root.querySelectorAll<HTMLImageElement>('.shot-img');
+        imgs.forEach((img, i) => img.classList.toggle('active', i === idx));
+        const cap = document.getElementById(`cap-${galleryId}`);
+        const selected = imgs[idx];
+        if (cap && selected?.dataset.caption) {
+          cap.textContent = selected.dataset.caption;
+        }
+      });
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-gallery-lightbox]').forEach(frame => {
+      const trigger = () => {
+        const galleryId = frame.dataset.galleryLightbox;
+        const root = galleryId ? document.querySelector(`[data-gallery="${galleryId}"]`) : null;
+        const activeImg = root?.querySelector<HTMLImageElement>('.shot-img.active');
+        if (activeImg) {
+          openLightbox(activeImg.src, activeImg.dataset.caption || activeImg.alt);
+        }
+      };
+      frame.addEventListener('click', trigger);
+      frame.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-lightbox-src]').forEach(el => {
+      const trigger = () => {
+        const src = el.dataset.lightboxSrc;
+        if (!src) return;
+        openLightbox(src, el.dataset.lightboxCap ?? '');
+      };
+      el.addEventListener('click', trigger);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    });
+
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+    });
+    lightboxClose?.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox?.classList.contains('open')) closeLightbox();
+    });
+
+    document.querySelector('[data-print-btn]')?.addEventListener('click', () => window.print());
+  })();
+</script>
+
+<style>
+  .tp-warm .hero-grid {
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, .82fr);
+    gap: clamp(28px, 4.5vw, 64px);
+  }
+  .tp-warm .hero h1 {
+    font-size: clamp(2.1rem, 1.2rem + 2.7vw, 3.25rem);
+    line-height: 1.32;
+  }
+  .tp-warm .en-subname {
+    display: inline-block;
+    font-size: .58em;
+    color: var(--persimmon-text);
+    margin-left: 8px;
+    font-weight: 500;
+  }
+  .tp-warm .hl-wrap { white-space: nowrap; }
+  .tp-warm .hero-sub { max-width: none; font-size: clamp(1.03rem, .97rem + .25vw, 1.12rem); }
+  .tp-warm .hero-sub :global(strong) { color: var(--ink); font-weight: 700; }
+  .tp-warm .hero-trust :global(strong) { font-weight: 700; }
+
+  .tp-warm .tp-jump { margin-top: 22px; }
+
+  .tp-warm .hero-portrait-col {
+    position: relative;
+    width: 100%;
+    max-width: 385px;
+    margin-inline: auto;
+  }
+  .tp-warm .hero-portrait-col .photo-frame {
+    padding: 12px 12px 16px;
+    rotate: -1.6deg;
+    background: #fffdf8;
+  }
+  :global(html:not([data-theme="stripe"])) .tp-warm .hero-portrait-col .photo-frame {
+    background: #f3ebe0;
+    color: #2e231c;
+  }
+  .tp-warm .hero-portrait-col .photo-frame::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 108px;
+    height: 26px;
+    translate: -50% 0;
+    rotate: 3deg;
+    background: rgba(240, 207, 176, .88);
+    border-radius: 3px;
+  }
+  .tp-warm .hero-portrait-col .photo-inner img {
+    aspect-ratio: 4 / 4.6;
+    object-position: center 26%;
+    border-radius: 18px;
+  }
+  .tp-warm .photo-caption { margin-top: 12px; padding: 0 6px; text-align: center; }
+  .tp-warm .photo-caption strong { display: block; font: 700 1.22rem/1.35 var(--f-hand); color: #2e231c; }
+  .tp-warm .photo-caption span { display: block; margin-top: 3px; font: 400 .94rem/1.45 var(--f-note); color: #65564b; }
+
+  /* Showcase Rows */
+  .tp-warm .showcase-stack { display: grid; gap: 32px; }
+  .tp-warm .showcase-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    gap: clamp(24px, 3.4vw, 44px);
+    align-items: center;
+    padding: clamp(24px, 3vw, 36px);
+    border-radius: 34px;
+    background: var(--white);
+    border: 1.5px solid var(--rule);
+    box-shadow: var(--shadow);
+  }
+  .tp-warm .showcase-card.reverse { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
+  .tp-warm .showcase-card.reverse .showcase-visual { order: -1; }
+  .tp-warm .showcase-featured { border: 2px solid var(--persimmon); }
+  .tp-warm .svc-badge {
+    position: absolute;
+    top: -15px;
+    right: 28px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: #b4501f;
+    color: #fff;
+    font: 700 .96rem/1.2 var(--f-hand);
+    rotate: 2.5deg;
+    box-shadow: var(--shadow-sm);
+    z-index: 3;
+  }
+  .tp-warm .showcase-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .tp-warm .svc-num {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    font: 700 1.32rem/1 var(--f-hand);
+    color: var(--persimmon-text);
+  }
+  .tp-warm .svc-num svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--persimmon);
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    fill: none;
+  }
+  .tp-warm .showcase-copy h3 { font-size: clamp(1.42rem, 1.18rem + .6vw, 1.72rem); }
+  .tp-warm .svc-line { margin-top: 8px; font-size: 1rem; color: var(--muted); line-height: 1.75; }
+  .tp-warm .svc-proof-tag {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--bubble);
+    color: var(--leaf-text);
+    font-weight: 700;
+    font-size: .89rem;
+  }
+  .tp-warm .svc-list { margin-top: 16px; display: grid; gap: 10px; }
+  .tp-warm .svc-list li { display: flex; align-items: flex-start; gap: 9px; font-size: .97rem; line-height: 1.68; }
+  .tp-warm .svc-list .icon { margin-top: .25em; color: var(--leaf); stroke-width: 2.6; }
+
+  .tp-warm .showcase-visual { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .tp-warm .shot-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tp-warm .shot-tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--rule);
+    background: var(--cream);
+    color: var(--muted);
+    font: 700 .86rem/1.3 var(--f-body);
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .tp-warm .shot-tab:hover { border-color: var(--persimmon); color: var(--ink); }
+  .tp-warm .shot-tab.active { background: var(--persimmon-text); border-color: var(--persimmon-text); color: #fff; }
+  :global(html:not([data-theme="stripe"])) .tp-warm .shot-tab.active {
+    background: #c2551f;
+    border-color: #c2551f;
+    color: #fff;
+  }
+
+  .tp-warm .window-frame {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #181411;
+    border: 1.5px solid var(--rule);
+    box-shadow: 0 14px 34px -14px rgba(46, 35, 28, .35);
+    cursor: zoom-in;
+  }
+  .tp-warm .window-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: #26201b;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    color: #e4dad0;
+    font: 500 .82rem/1.2 var(--f-body);
+  }
+  .tp-warm .win-dots { display: flex; flex: none; gap: 6px; }
+  .tp-warm .win-dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .tp-warm .win-dots span:nth-child(1) { background: #ef6b5b; }
+  .tp-warm .win-dots span:nth-child(2) { background: #f4be4f; }
+  .tp-warm .win-dots span:nth-child(3) { background: #62c554; }
+  .tp-warm .win-title { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tp-warm .win-zoom-hint { flex: none; white-space: nowrap; font: 600 .75rem/1 var(--f-body); color: #f4ac81; }
+  .tp-warm .shot-img {
+    display: none;
+    width: 100%;
+    aspect-ratio: 16 / 10.3;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform .35s var(--ease);
+  }
+  .tp-warm .shot-img.active { display: block; }
+  .tp-warm .window-frame:hover .shot-img.active { transform: scale(1.015); }
+  .tp-warm .shot-caption { font-size: .88rem; color: var(--muted); text-align: center; line-height: 1.55; }
+
+  /* Enterprise & Training Cards */
+  .tp-warm .tp-card {
+    display: flex;
+    flex-direction: column;
+    border: 1.5px solid var(--rule);
+  }
+  .tp-warm .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tp-warm .card-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: .92rem;
+    color: var(--leaf-text);
+  }
+  .tp-warm .tp-card .card-text :global(strong) { color: var(--ink); }
+  .tp-warm .tp-card .card-foot { margin-top: auto; gap: 8px; }
+  .tp-warm .tp-card .card-text + .card-foot { margin-top: 18px; }
+  .tp-warm .tp-card .tag { white-space: normal; overflow-wrap: anywhere; }
+  .tp-warm .tp-train-h3 { margin-top: 8px; }
+
+  /* Polaroid Strip */
+  .tp-warm .polaroid-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+  .tp-warm .polaroid-card {
+    position: relative;
+    margin: 0;
+    padding: 10px 10px 14px;
+    background: #fffdf8;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(46, 35, 28, .08), 0 18px 34px -18px rgba(46, 35, 28, .42);
+    cursor: zoom-in;
+    transition: transform .3s var(--spring);
+  }
+  :global(html:not([data-theme="stripe"])) .tp-warm .polaroid-card { background: #f3ebe0; }
+  .tp-warm .polaroid-card:nth-child(1) { rotate: -1.8deg; }
+  .tp-warm .polaroid-card:nth-child(2) { rotate: 1.4deg; }
+  .tp-warm .polaroid-card:nth-child(3) { rotate: -1.2deg; }
+  .tp-warm .polaroid-card:nth-child(4) { rotate: 1.7deg; }
+  .tp-warm .polaroid-card:hover { transform: translateY(-5px) scale(1.02); z-index: 4; }
+  .tp-warm .polaroid-card::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 84px;
+    height: 22px;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: rgba(240, 207, 176, .88);
+    border-radius: 2px;
+  }
+  .tp-warm .polaroid-card:nth-child(even)::before { rotate: 4deg; background: rgba(212, 232, 214, .92); }
+  .tp-warm .polaroid-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+  .tp-warm .polaroid-card figcaption { margin-top: 10px; text-align: center; font: 400 .98rem/1.4 var(--f-note); color: #2e231c; }
+
+  .tp-warm .bullet-list { margin-top: 14px; display: grid; gap: 11px; }
+  .tp-warm .bullet-list li { display: flex; align-items: flex-start; gap: 10px; font-size: .98rem; line-height: 1.72; color: var(--ink); }
+  .tp-warm .bullet-list .icon { margin-top: .25em; color: var(--leaf); stroke-width: 2.5; }
+  .tp-warm .bullet-list :global(a.text-link) {
+    color: var(--persimmon-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(180, 80, 31, .35);
+  }
+
+  /* Career Timeline & Tech Stack */
+  .tp-warm .timeline-list {
+    padding: 10px clamp(16px, 2.4vw, 30px);
+    border-radius: 32px;
+    background: var(--white);
+    border: 1.5px solid var(--rule);
+    box-shadow: var(--shadow-sm);
+  }
+  .tp-warm .tl-row {
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1fr);
+    gap: 10px 26px;
+    padding: 22px 8px;
+    border-bottom: 1.5px dashed var(--rule);
+  }
+  .tp-warm .tl-row:last-child { border-bottom: 0; }
+  .tp-warm .tl-date { font: 700 1.15rem/1.3 var(--f-hand); color: var(--persimmon-text); }
+  .tp-warm .tl-org { margin-top: 4px; font-size: .9rem; font-weight: 700; color: var(--leaf-text); line-height: 1.45; }
+  .tp-warm .tl-role { font-size: 1.24rem; color: var(--ink); margin-bottom: 6px; }
+  .tp-warm .tl-desc { font-size: .99rem; color: var(--muted); line-height: 1.78; }
+  .tp-warm .tl-desc :global(strong) { color: var(--ink); }
+  .tp-warm .tl-desc :global(a.text-link) {
+    color: var(--persimmon-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(180, 80, 31, .35);
+  }
+
+  .tp-warm .stack-grid {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .tp-warm .stack-box {
+    min-width: 0;
+    overflow: hidden;
+    padding: 22px 18px;
+    border-radius: 26px;
+    background: var(--paper);
+    border: 2px dashed var(--peach-deep);
+  }
+  .tp-warm .stack-box h4 {
+    margin: 0 0 12px;
+    font-family: var(--f-hand);
+    font-size: 1.1rem;
+    color: var(--persimmon-ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tp-warm .stack-box .tag { white-space: normal; overflow-wrap: anywhere; }
+
+  /* Lightbox */
+  .tp-warm .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(18, 14, 10, .88);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .tp-warm .lightbox.open { display: flex; }
+  .tp-warm .lightbox img {
+    width: auto;
+    height: auto;
+    max-width: min(1280px, 94vw);
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+    background: #181411;
+  }
+  .tp-warm .lightbox-cap {
+    margin-top: 14px;
+    color: #f4ece1;
+    font: 500 1rem/1.5 var(--f-body);
+    text-align: center;
+    max-width: 780px;
+  }
+  .tp-warm .lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, .25);
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  @media (max-width: 1020px) {
+    .tp-warm .showcase-card, .tp-warm .showcase-card.reverse { grid-template-columns: 1fr; }
+    .tp-warm .showcase-card.reverse .showcase-visual { order: 0; }
+    .tp-warm .polaroid-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tp-warm .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .tp-warm .hero-grid { grid-template-columns: 1fr; }
+    .tp-warm .hero-portrait-col { max-width: 340px; }
+  }
+  @media (max-width: 640px) {
+    .tp-warm .en-subname { display: block; margin-left: 0; margin-top: 4px; font-size: .56em; }
+    .tp-warm .tp-print-btn { display: none; }
+    .tp-warm .shot-tab { width: 100%; text-align: left; border-radius: 12px; padding: 8px 12px; }
+    .tp-warm .polaroid-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tp-warm .polaroid-card { rotate: 0deg !important; padding: 7px 7px 10px; border-radius: 8px; }
+    .tp-warm .polaroid-card::before { width: 54px; height: 14px; top: -7px; }
+    .tp-warm .tl-row { grid-template-columns: 1fr; gap: 4px; padding: 16px 2px; }
+    .tp-warm .stack-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    :global(header.nav), :global(footer.footer), .tp-warm .hero-ctas, .tp-warm .tp-jump, .tp-warm .shot-tabs, .tp-warm .win-zoom-hint, .tp-warm .lightbox {
+      display: none !important;
+    }
+    .tp-warm .showcase-card, .tp-warm .card, .tp-warm .polaroid-card, .tp-warm .timeline-list, .tp-warm .stack-box, .tp-warm .photo-frame {
+      rotate: 0deg !important;
+      box-shadow: none !important;
+      break-inside: avoid;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
