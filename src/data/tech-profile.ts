@@ -336,7 +336,7 @@ export const TRAINING_CARDS: TrainingHighlightCard[] = [
     title: '資策會（III）合作講師 ＆ 經濟部 iPAS 認證',
     bulletsHtml: [
       '<strong>財團法人資訊工業策進會（資策會 III）合作講師</strong>：2026 年受邀於資策會執行 <strong>3 場專題技術分享與授課</strong>，講授生成式 AI 實戰工作流、Agentic Workflow 自動化開發與產業落地應用。',
-      '<strong>經濟部產業人才能力鑑定（iPAS）「AI 應用規劃師（中級）」認證通過</strong>：具備國家級 AI 產業導入規劃認證，並自建開源線上刷題教學平台（<a class="text-link" href="https://ipas.dawsonwang.com" target="_blank" rel="noopener">ipas.dawsonwang.com ↗</a>，收錄 195 題深度解析）無償回饋社群。',
+      '<strong>經濟部產業人才能力鑑定（iPAS）「AI 應用規劃師（中級）」認證通過</strong>：具備國家級 AI 產業導入規劃認證，並自建開源線上刷題教學平台（<a class="text-link" href="https://ipas.dawsonwang.com" target="_blank" rel="noopener noreferrer">ipas.dawsonwang.com ↗</a>，收錄 195 題深度解析）無償回饋社群。',
     ],
   },
   {
@@ -354,7 +354,7 @@ export const TRAINING_CARDS: TrainingHighlightCard[] = [
     title: 'TrAIgon（踹共）AI 小聚主辦人 ＆ NVIDIA / MSI 合作',
     bulletsHtml: [
       '<strong>TrAIgon（踹共）AI 小聚共同發起暨主辦人（2026 年已舉辦 8+ 場）</strong>：於台北常態策劃實體 AI 交流聚會，首創將<strong>「Agent-to-Agent 事前數位聚會媒合」</strong>納入標準五段式實體議程，實證線上 AI 媒合帶動線下深度破冰的完整閉環。',
-      '<strong>300+ 天每日 AI 實戰 ＆ 獲 NVIDIA × MSI 微星科技官方合作</strong>：自 2026 年初起連續逾 300 天每日動手做專案並公開拆解（<a class="text-link" href="https://www.threads.com/@dawson54068" target="_blank" rel="noopener">Threads @dawson54068 ↗</a>），於 2026 年 10 月獲 <strong>NVIDIA 與 MSI 微星科技</strong>邀請參與新一代 RTX Spark 邊緣 AI 算力設備官方體驗合作分享。',
+      '<strong>300+ 天每日 AI 實戰 ＆ 獲 NVIDIA × MSI 微星科技官方合作</strong>：自 2026 年初起連續逾 300 天每日動手做專案並公開拆解（<a class="text-link" href="https://www.threads.com/@dawson54068" target="_blank" rel="noopener noreferrer">Threads @dawson54068 ↗</a>），於 2026 年 10 月獲 <strong>NVIDIA 與 MSI 微星科技</strong>邀請參與新一代 RTX Spark 邊緣 AI 算力設備官方體驗合作分享。',
     ],
   },
   {
@@ -374,7 +374,7 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     orgLines: ['格源有限公司'],
     role: '創辦人暨負責人 ｜ 企業核心系統架構師 ＆ AI 產品主理人',
     descriptionHtml:
-      '2026 年 10 月正式核准設立法人公司，承接國內知名商務法律與管理顧問機構 NT$ 50 萬＋級別企業內部核心營運系統建置案；主導開發並營運 macOS 原生 AI 語音輸入與智慧寫作軟體<strong>《MicDrop》</strong>（<a class="text-link" href="https://trymicdrop.com" target="_blank" rel="noopener">trymicdrop.com ↗</a>），涵蓋原生桌面端、雲端帳號授權與第三方金流收款規劃。',
+      '2026 年 10 月正式核准設立法人公司，承接國內知名商務法律與管理顧問機構 NT$ 50 萬＋級別企業內部核心營運系統建置案；主導開發並營運 macOS 原生 AI 語音輸入與智慧寫作軟體<strong>《MicDrop》</strong>（<a class="text-link" href="https://trymicdrop.com" target="_blank" rel="noopener noreferrer">trymicdrop.com ↗</a>），涵蓋原生桌面端、雲端帳號授權與第三方金流收款規劃。',
   },
   {
     date: '2026.07 – 至今',
@@ -395,7 +395,7 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     orgLines: ['Blocto（portto）'],
     role: '資深軟體工程師（iOS 原生開發 → 國際開發者關係 → 全端架構與專案統籌）',
     descriptionHtml:
-      '歷任資深工程師、成長團隊帶領、國際開發者關係與全端技術規劃。獨立負責服務全球多國用戶、達 <strong>6.8 萬月活躍用戶</strong>之多語系產品並維持 <strong>99.9% 無閃退穩定度</strong>；建構並開源官方 SDK（<a class="text-link" href="https://github.com/blocto/blocto-ios-sdk" target="_blank" rel="noopener">blocto-ios-sdk ↗</a>、<a class="text-link" href="https://github.com/portto/fcl-swift" target="_blank" rel="noopener">fcl-swift ↗</a>）；實作多鏈錢包金鑰簽章與金融交易串接，並協調前後端與設計行銷團隊推進跨國商業專案落地。',
+      '歷任資深工程師、成長團隊帶領、國際開發者關係與全端技術規劃。獨立負責服務全球多國用戶、達 <strong>6.8 萬月活躍用戶</strong>之多語系產品並維持 <strong>99.9% 無閃退穩定度</strong>；建構並開源官方 SDK（<a class="text-link" href="https://github.com/blocto/blocto-ios-sdk" target="_blank" rel="noopener noreferrer">blocto-ios-sdk ↗</a>、<a class="text-link" href="https://github.com/portto/fcl-swift" target="_blank" rel="noopener noreferrer">fcl-swift ↗</a>）；實作多鏈錢包金鑰簽章與金融交易串接，並協調前後端與設計行銷團隊推進跨國商業專案落地。',
   },
   {
     date: '2020.01 – 2020.10',
