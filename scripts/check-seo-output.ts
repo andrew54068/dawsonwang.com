@@ -799,6 +799,7 @@ if (!existsSync(outDir)) {
   assertSitemapEntry(sitemap, '/cases', '0.9', 'weekly');
   assertSitemapEntry(sitemap, '/projects', '0.9', 'weekly');
   assertSitemapEntry(sitemap, '/speaking', '0.9', 'weekly');
+  assertSitemapEntry(sitemap, '/tech-profile', '0.9', 'monthly');
   assertSitemapEntry(sitemap, '/business-registration', '0.7', 'yearly');
   assertSitemapEntry(sitemap, '/days', '0.9', 'daily', latestPublishedAt);
   assertSitemapEntry(sitemap, '/topics', '0.7', 'weekly', latestPublishedAt);
@@ -826,7 +827,7 @@ if (!existsSync(outDir)) {
 
   const llms = readGenerated('llms.txt');
   assertIncludes(llms, '# Dawson Wang', 'llms.txt');
-  for (const llmsCorePath of ['/', '/projects', '/business-registration', '/days', '/topics']) {
+  for (const llmsCorePath of ['/', '/projects', '/tech-profile', '/business-registration', '/days', '/topics']) {
     const expectedUrl = llmsCorePath === '/' ? `${siteUrl}/` : `${siteUrl}${llmsCorePath}`;
     assertIncludes(llms, expectedUrl, `llms.txt core page ${llmsCorePath}`);
   }
@@ -869,6 +870,20 @@ if (!existsSync(outDir)) {
     if (!proofRedirect) fail('.vercel/output/config.json is missing the 301 /proof → /projects redirect');
     else note('/proof 301 → /projects redirect present in Vercel routes');
   }
+
+  // /tech-profile public engineering & consulting track record
+  const techProfile = readGenerated('tech-profile/index.html');
+  assertTitleStack(techProfile, '技術實力與顧問實績簡介 | Dawson Wang', '/tech-profile');
+  assertIncludes(techProfile, `<link rel="canonical" href="${siteUrl}/tech-profile"`, '/tech-profile canonical');
+  assertCanonicalOgUrlParity(techProfile, '/tech-profile');
+  assertLocaleStack(techProfile, '/tech-profile');
+  assertNonArticleSharedLayoutContract(techProfile, '/tech-profile', '/tech-profile');
+  assertDescriptionStack(techProfile, '/tech-profile');
+  assertIncludes(techProfile, `<meta property="og:image" content="${siteUrl}/dawson-portrait.webp"`, '/tech-profile og:image');
+  assertJsonLdInLanguage(techProfile, 'ProfilePage', '/tech-profile');
+  const techProfileJsonLd = extractJsonLdScript(techProfile, '/tech-profile');
+  assertRootEntityGraph(techProfileJsonLd, '/tech-profile');
+  assertIncludes(techProfileJsonLd, `"@id":"${siteUrl}/tech-profile#breadcrumb"`, '/tech-profile BreadcrumbList @id');
 
   // /business-registration public guide — sanitized Article + BreadcrumbList JSON-LD.
   const businessRegistration = readGenerated('business-registration/index.html');

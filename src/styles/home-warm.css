@@ -168,7 +168,7 @@ body:has(.home-warm) {
 .home-warm .nav-links { display: flex; gap: 2px;
 }
 .home-warm .nav-links a {
-    padding: 10px 14px; border-radius: 999px; text-decoration: none;
+    padding: 10px 14px; border-radius: 999px; text-decoration: none; white-space: nowrap;
     font-weight: 500; font-size: 1.02rem; transition: background-color .2s, color .2s;
 }
 .home-warm .nav-links a:hover { background: var(--peach); color: var(--persimmon-ink);
@@ -786,7 +786,7 @@ html.js .home-warm .steps-wrap.is-in .step:nth-child(4) { transition-delay: .75s
   html.js .home-warm .steps-path {clip-path: none !important; transition: none !important; }
   .home-warm .btn, .home-warm .btn .arr, .home-warm .plus, .home-warm .chip span {transition: none !important; }
 }
-@media (max-width: 1060px) {
+@media (max-width: 72em) {
   .home-warm .nav-links {display: none; }
   .home-warm .nav-menu {display: block; }
 }

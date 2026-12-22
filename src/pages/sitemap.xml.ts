@@ -39,6 +39,7 @@ export async function GET(): Promise<Response> {
     entry('/cases', '0.9', 'weekly'),
     entry('/projects', '0.9', 'weekly'),
     entry('/speaking', '0.9', 'weekly'),
+    entry('/tech-profile', '0.9', 'monthly'),
     entry('/business-registration', '0.7', 'yearly'),
     entry('/days', '0.9', 'daily', latestPublishedAt),
     entry('/topics', '0.7', 'weekly', latestPublishedAt),
