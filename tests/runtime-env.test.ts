@@ -43,6 +43,7 @@ describe('server routes read configuration at runtime', () => {
   const runtimeConfigured = [
     'src/pages/api/embed.ts',
     'src/pages/api/inquiry.ts',
+    'src/pages/api/workflow-fit.ts',
     'src/lib/origin-guard.ts',
   ];
 

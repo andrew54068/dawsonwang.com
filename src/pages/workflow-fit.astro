@@ -1,13 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hl from '../components/home/Hl.astro';
+import { LINK_GROUPS } from '../data/link-hub';
 import { PRICING, formatNtd } from '../lib/workflow-fit';
 
 const title = '工作流改造適配測驗';
 const description = '給 5–10 年經驗實作者與主管的 3 小時 1v1 AI 工作流改造：先看案例、再做 4 關適配測驗，價格在留聯絡方式前就公開。';
 
+const allHubLinks = LINK_GROUPS.flatMap(g => g.links);
+function hubHref(id: string): string {
+  const link = allHubLinks.find(l => l.id === id);
+  if (!link) throw new Error(`Missing link-hub entry: ${id}`);
+  return link.href;
+}
+const threadsHref = hubHref('threads');
+const lineHref = hubHref('line');
+
 const trustPills = [
-  '10 年全端與原生產品開發',
+  '9 年全端與原生產品開發',
   'AI 應用規劃認證與機構合作講師',
   '企業系統交付與資安沙盒實務',
   '1 個月內含金流產品上線能力',
@@ -186,6 +196,7 @@ const channels = [
       </noscript>
 
       <form id="wf-form" class="form-card wf-form" novalidate>
+        <input type="text" name="hp_field" value="" tabindex="-1" autocomplete="off" class="hp-field" aria-hidden="true" />
         <section class="wf-gate" data-gate="1" aria-labelledby="wf-g1-title">
           <p class="wf-gate-tag">第 1 關</p>
           <h3 id="wf-g1-title">受眾基礎過濾</h3>
@@ -273,7 +284,7 @@ const channels = [
             <textarea id="wf-note" name="note" maxlength="500" rows="3" placeholder="例如：每週把客戶需求從對話整理成提案，再貼到另一個視窗產出初稿⋯"></textarea>
           </div>
           <p class="wf-error" data-error="4" role="alert" hidden></p>
-          <p class="wf-note">想更快得到回覆？也可以直接私訊 Threads／LINE <strong>@dawsonwang</strong> 確認時段，或使用<a href="/#inquire" class="text-link">首頁諮詢表單</a>寄信給我。</p>
+          <p class="wf-note">想更快得到回覆？也可以直接私訊我的 <a href={threadsHref} class="text-link" target="_blank" rel="noopener noreferrer">Threads</a> 或 <a href={lineHref} class="text-link" target="_blank" rel="noopener noreferrer">LINE</a> 確認時段，或使用<a href="/#inquire" class="text-link">首頁諮詢表單</a>寄信給我。</p>
           <div class="wf-actions">
             <button type="button" class="btn btn-soft" data-back="4">← 上一關</button>
             <button type="submit" class="btn btn-primary">送出預約 <span class="arr" aria-hidden="true">→</span></button>
@@ -313,6 +324,7 @@ const channels = [
     type WorkflowFitAnswers,
     type WorkflowFitRoute,
   } from '../lib/workflow-fit';
+  import { INQUIRY_NETWORK_ERROR, inquiryErrorMessage } from '../lib/inquiry-client';
   import type { AnalyticsEventProperties } from '../lib/analytics';
 
   function track(name: string, props?: AnalyticsEventProperties) {
@@ -351,6 +363,8 @@ const channels = [
     const progress = Array.from(document.querySelectorAll<HTMLElement>('.wf-progress li'));
     const contactInput = document.getElementById('wf-contact') as HTMLInputElement;
     const noteInput = document.getElementById('wf-note') as HTMLTextAreaElement;
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const submitLabelNodes = submitBtn ? Array.from(submitBtn.childNodes).map(node => node.cloneNode(true)) : [];
     let started = false;
     let route: WorkflowFitRoute | null = null;
 
@@ -454,11 +468,12 @@ const channels = [
       });
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const answers = readAnswers();
       const channel = value('channel');
-      if (!answers || !route || !needsContactGate(route) || !isContactChannel(channel)) return;
+      const currentRoute = route;
+      if (!answers || !currentRoute || !needsContactGate(currentRoute) || !isContactChannel(channel) || !submitBtn) return;
       const error = validateContact(channel, contactInput.value);
       if (error) {
         showError(4, error);
@@ -468,10 +483,30 @@ const channels = [
       }
       showError(4, null);
       contactInput.setAttribute('aria-invalid', 'false');
-      // Only channel / route / score leave the page — never the contact value or note.
+
+      submitBtn.disabled = true;
+      submitBtn.replaceChildren('送出中…');
+
+      let message: string | null;
+      try {
+        const res = await fetch('/api/workflow-fit', { method: 'POST', body: new FormData(form) });
+        message = inquiryErrorMessage(res);
+      } catch {
+        message = INQUIRY_NETWORK_ERROR;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.replaceChildren(...submitLabelNodes.map(node => node.cloneNode(true)));
+      }
+
+      if (message !== null) {
+        showError(4, message);
+        return;
+      }
+
+      // Contact value and note go only to /api/workflow-fit — analytics receives only channel / route / score.
       track('workflow_fit_step_completed', { step: 4 });
-      track('workflow_fit_contact_submitted', contactSubmittedProperties(channel, route, scoreAnswers(answers)));
-      renderResult(route);
+      track('workflow_fit_contact_submitted', contactSubmittedProperties(channel, currentRoute, scoreAnswers(answers)));
+      renderResult(currentRoute);
     });
 
     document.getElementById('wf-retest')?.addEventListener('click', () => {
@@ -488,6 +523,7 @@ const channels = [
 </script>
 
 <style>
+  .hp-field { display: none; }
   .wf-hero h1 { max-width: 22em; font-size: clamp(1.9rem, 1.1rem + 2.6vw, 3.1rem); }
   .wf-trust { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .wf-trust li { padding: 6px 14px; border-radius: 999px; background: var(--bubble); color: var(--leaf-text); font-weight: 500; font-size: .95rem; line-height: 1.5; }
