@@ -218,13 +218,24 @@ describe('/workflow-fit and /workflow-checklist pages', () => {
     const submitStart = fit.indexOf("form.addEventListener('submit'");
     expect(submitStart).toBeGreaterThan(-1);
     const submitHandler = fit.slice(submitStart);
+    const hiddenCheckIdx = submitHandler.indexOf('gate4.hidden');
     const fetchIdx = submitHandler.indexOf("fetch('/api/workflow-fit'");
+    const nonNullMessageReturn = submitHandler.match(/if\s*\(message\s*!==\s*null\)\s*\{[\s\S]*?return;\s*\}/);
+    expect(nonNullMessageReturn).not.toBeNull();
+    const nonNullReturnIdx = nonNullMessageReturn!.index!;
     const submittedEventIdx = submitHandler.indexOf("'workflow_fit_contact_submitted'");
     const renderResultIdx = submitHandler.indexOf('renderResult(');
-    expect(fetchIdx).toBeGreaterThan(-1);
-    expect(submittedEventIdx).toBeGreaterThan(fetchIdx);
+    expect(hiddenCheckIdx).toBeGreaterThan(-1);
+    expect(fetchIdx).toBeGreaterThan(hiddenCheckIdx);
+    expect(nonNullReturnIdx).toBeGreaterThan(fetchIdx);
+    expect(submittedEventIdx).toBeGreaterThan(nonNullReturnIdx);
     expect(renderResultIdx).toBeGreaterThan(fetchIdx);
     expect(fit).not.toContain('@dawsonwang');
+    expect(fit).toContain("import { LINK_GROUPS } from '../data/link-hub';");
+    expect(fit).toContain("hubHref('threads')");
+    expect(fit).toContain("hubHref('line')");
+    expect(fit).toContain('href={threadsHref}');
+    expect(fit).toContain('href={lineHref}');
 
     const pageExists = (href: string) => {
       const clean = href.split('#')[0].replace(/^\//, '');

@@ -363,6 +363,8 @@ const channels = [
     const progress = Array.from(document.querySelectorAll<HTMLElement>('.wf-progress li'));
     const contactInput = document.getElementById('wf-contact') as HTMLInputElement;
     const noteInput = document.getElementById('wf-note') as HTMLTextAreaElement;
+    const gate4 = form.querySelector<HTMLElement>('[data-gate="4"]');
+    const back4Btn = form.querySelector<HTMLButtonElement>('[data-back="4"]');
     const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const submitLabelNodes = submitBtn ? Array.from(submitBtn.childNodes).map(node => node.cloneNode(true)) : [];
     let started = false;
@@ -470,10 +472,11 @@ const channels = [
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!gate4 || gate4.hidden) return;
       const answers = readAnswers();
       const channel = value('channel');
       const currentRoute = route;
-      if (!answers || !currentRoute || !needsContactGate(currentRoute) || !isContactChannel(channel) || !submitBtn) return;
+      if (!answers || !currentRoute || !needsContactGate(currentRoute) || !isContactChannel(channel) || !submitBtn || submitBtn.disabled) return;
       const error = validateContact(channel, contactInput.value);
       if (error) {
         showError(4, error);
@@ -485,16 +488,22 @@ const channels = [
       contactInput.setAttribute('aria-invalid', 'false');
 
       submitBtn.disabled = true;
+      if (back4Btn) back4Btn.disabled = true;
       submitBtn.replaceChildren('送出中…');
 
       let message: string | null;
       try {
-        const res = await fetch('/api/workflow-fit', { method: 'POST', body: new FormData(form) });
+        const res = await fetch('/api/workflow-fit', {
+          method: 'POST',
+          body: new FormData(form),
+          signal: AbortSignal.timeout?.(20_000),
+        });
         message = inquiryErrorMessage(res);
       } catch {
         message = INQUIRY_NETWORK_ERROR;
       } finally {
         submitBtn.disabled = false;
+        if (back4Btn) back4Btn.disabled = false;
         submitBtn.replaceChildren(...submitLabelNodes.map(node => node.cloneNode(true)));
       }
 
@@ -515,6 +524,7 @@ const channels = [
       noteInput.value = '';
       contactInput.placeholder = contactPlaceholder('line');
       contactInput.type = 'text';
+      contactInput.inputMode = 'text';
       route = null;
       [1, 2, 3, 4].forEach(n => showError(n, null));
       show(1);
@@ -576,6 +586,8 @@ const channels = [
   .wf-opt input:checked + span { border-color: var(--persimmon-text); background: var(--peach); }
   .wf-opt input:focus-visible + span { outline: 3px solid var(--leaf-text); outline-offset: 3px; }
   .wf-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+  .wf-form .btn:disabled,
+  .wf-form .btn:disabled:hover { opacity: .45; cursor: not-allowed; transform: none; }
   .wf-error { color: #b3261e; font-weight: 700; }
   :global(html:not([data-theme="stripe"])) .wf-error { color: #ffb4ab; }
   .wf-note { color: var(--muted); font-size: .98rem; line-height: 1.8; }

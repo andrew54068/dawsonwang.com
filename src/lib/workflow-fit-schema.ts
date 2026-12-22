@@ -22,7 +22,12 @@ export const WorkflowFitSchema = z
     role: z.enum(ROLE_OPTIONS),
     price_decision: z.enum(PRICE_DECISIONS),
     channel: z.enum(CONTACT_CHANNELS),
-    contact: z.string().regex(/^[^\r\n]*$/, 'no newlines allowed').trim(),
+    // Strip invisible control/format characters (bidi isolates, zero-width spaces)
+    // pasted from social apps so they never enter the email subject or drop a lead.
+    contact: z
+      .string()
+      .regex(/^[^\r\n]*$/, 'no newlines allowed')
+      .transform(v => v.replace(/[\p{Cc}\p{Cf}]/gu, '').trim()),
     // Browsers submit textarea line breaks as CRLF (\r\n), making a note that
     // fits the HTML maxlength arrive longer. Normalize \r\n to \n and trim
     // before enforcing NOTE_MAX_LENGTH.

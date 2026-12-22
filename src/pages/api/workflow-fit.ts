@@ -151,7 +151,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   if (error) {
-    console.error('[workflow-fit] Resend failed', error);
+    const record = typeof error === 'object' && error !== null
+      ? (error as { name?: unknown; statusCode?: unknown })
+      : null;
+    console.error('[workflow-fit] Resend failed', {
+      name: typeof record?.name === 'string' && record.name ? record.name : 'unknown_error',
+      statusCode: typeof record?.statusCode === 'number' ? record.statusCode : null,
+    });
     return new Response('Upstream error', { status: 502 });
   }
 

@@ -130,11 +130,15 @@ describe('POST /api/workflow-fit', () => {
     expect(payload.replyTo).toBe('visitor@example.com');
   });
 
-  test('answers 502 when Resend resolves an error and never logs contact or note', async () => {
+  test('answers 502 when Resend resolves an error echoing contact and note, logging error name without either', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     emailsSendMock.mockResolvedValueOnce({
       data: null,
-      error: { name: 'validation_error', message: 'provider error', statusCode: 422 },
+      error: {
+        name: 'validation_error',
+        message: 'Invalid reply_to private_line_handle_42 (note: private_workflow_detail_42)',
+        statusCode: 422,
+      },
     });
 
     const res = await POST({
@@ -147,8 +151,53 @@ describe('POST /api/workflow-fit', () => {
     expect(res.status).toBe(502);
     expect(errorSpy).toHaveBeenCalled();
     const logged = JSON.stringify(errorSpy.mock.calls);
+    expect(logged).toContain('validation_error');
     expect(logged).not.toContain('private_line_handle_42');
     expect(logged).not.toContain('private_workflow_detail_42');
+  });
+
+  test('answers 502 when Resend rejects with an Error echoing contact, logging error name without contact', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    emailsSendMock.mockRejectedValueOnce(new TypeError('socket failed for rejected_contact_handle_99'));
+
+    const res = await POST({
+      request: buildRequest({
+        contact: 'rejected_contact_handle_99',
+        note: 'rejected_workflow_detail_99',
+      }),
+    } as any);
+
+    expect(res.status).toBe(502);
+    expect(errorSpy).toHaveBeenCalled();
+    const logged = JSON.stringify(errorSpy.mock.calls);
+    expect(logged).toContain('TypeError');
+    expect(logged).not.toContain('rejected_contact_handle_99');
+    expect(logged).not.toContain('rejected_workflow_detail_99');
+  });
+
+  test('strips invisible control and format characters from contact and rejects invisible-only contact', async () => {
+    const okRes = await POST({
+      request: buildRequest({
+        channel: 'threads',
+        contact: '\u2068@some\u200bone\u2069\u0085',
+      }),
+    } as any);
+
+    expect(okRes.status).toBe(204);
+    expect(emailsSendMock).toHaveBeenCalledTimes(1);
+    expect(emailsSendMock.mock.calls[0][0].subject).toBe('[工作流改造預約] Threads @someone');
+
+    emailsSendMock.mockClear();
+    const badRes = await POST({
+      request: buildRequest({
+        channel: 'threads',
+        contact: '\u2068\u200b\u2069\u0085',
+      }),
+    } as any);
+
+    expect(badRes.status).toBe(400);
+    expect(await badRes.text()).toBe('Invalid payload');
+    expect(emailsSendMock).not.toHaveBeenCalled();
   });
 
   test.each(['RESEND_API_KEY', 'RESEND_FROM_EMAIL', 'RESEND_TO_EMAIL'])(
