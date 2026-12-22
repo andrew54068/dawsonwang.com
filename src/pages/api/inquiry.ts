@@ -3,27 +3,13 @@ import { Resend } from 'resend';
 import { Client as NotionClient } from '@notionhq/client';
 import { InquirySchema } from '../../lib/inquiry-schema';
 import { isAllowedOrigin, trustedClientIp } from '../../lib/origin-guard';
+import { createRateLimiter } from '../../lib/rate-limit';
 import { readEnv } from '../../lib/runtime-env';
 
 export const prerender = false;
 
-// Best-effort per-instance rate limit. Vercel functions are stateless across
-// cold starts and concurrent instances, so a determined attacker can bypass
-// this. The real defenses are the Origin allowlist and the honeypot field.
-// Upgrade to Vercel KV / Upstash if real abuse appears.
-const HITS = new Map<string, number[]>();
-const WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const MAX_BODY_BYTES = 8 * 1024;
-
-function rateLimited(ip: string, limit: number): boolean {
-  const now = Date.now();
-  const arr = HITS.get(ip) ?? [];
-  const recent = arr.filter(t => now - t < WINDOW_MS);
-  if (recent.length >= limit) return true;
-  recent.push(now);
-  HITS.set(ip, recent);
-  return false;
-}
+const rateLimited = createRateLimiter();
 
 const BUDGET_LABELS: Record<string, string> = {
   lt100k: '< 10 萬',

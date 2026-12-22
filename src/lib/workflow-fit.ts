@@ -2,6 +2,8 @@
 // /workflow-checklist cost calculator. No DOM access here, so it is unit-tested
 // directly (tests/workflow-funnel.test.ts); the .astro pages are only DOM glue.
 
+import { EMAIL_PATTERN } from './email-pattern';
+
 export const EXPERIENCE_OPTIONS = ['10plus', '5to10', 'lt5'] as const;
 export const SPEND_OPTIONS = ['pro', 'plus', 'free'] as const;
 export const HOURS_OPTIONS = ['10plus', '4to10', 'lt4'] as const;
@@ -155,14 +157,12 @@ export function resultCopy(route: WorkflowFitRoute): ResultCopy {
 export const CONTACT_MAX_LENGTH = 120;
 export const NOTE_MAX_LENGTH = 500;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 /** Returns an error message, or null when the contact value is acceptable for the channel. */
 export function validateContact(channel: ContactChannel, raw: string): string | null {
   const value = raw.trim();
   if (!value) return '請留下聯絡方式，我才能主動對接。';
   if (value.length > CONTACT_MAX_LENGTH) return `聯絡方式請在 ${CONTACT_MAX_LENGTH} 字以內。`;
-  if (channel === 'email' && !EMAIL_RE.test(value)) return '請輸入有效的 Email 地址，例如 name@example.com';
+  if (channel === 'email' && !EMAIL_PATTERN.test(value)) return '請輸入有效的 Email 地址，例如 name@example.com';
   if (channel !== 'email' && /\s/.test(value)) return '帳號 / ID 中請不要包含空白。';
   return null;
 }
@@ -177,7 +177,7 @@ export function contactPlaceholder(channel: ContactChannel): string {
 
 /**
  * Analytics payload for the contact submission. Deliberately takes no contact
- * value or note: only the channel, route and score ever leave the page.
+ * value or note: those go to `/api/workflow-fit` only, never to analytics.
  */
 export function contactSubmittedProperties(
   channel: ContactChannel,

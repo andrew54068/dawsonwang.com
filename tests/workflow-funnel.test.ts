@@ -110,6 +110,7 @@ describe('workflow-fit contact gate', () => {
   test('validates per channel', () => {
     expect(validateContact('email', 'name@example.com')).toBeNull();
     expect(validateContact('email', 'not-an-email')).not.toBeNull();
+    expect(validateContact('email', '名字@example.com')).not.toBeNull();
     expect(validateContact('line', 'my_line_id')).toBeNull();
     expect(validateContact('threads', '@someone')).toBeNull();
     expect(validateContact('line', '   ')).not.toBeNull();
@@ -178,7 +179,7 @@ describe('/workflow-fit and /workflow-checklist pages', () => {
     expect(fit).toContain('案例 1｜資深行銷人員 3 小時改造');
     expect(fit).toContain('案例 2｜多案顧問的版本與黑盒風險修復');
     expect(fit).toContain('「我本來以為你要教我怎麼下更好的提示詞，沒想到直接顛覆我的工作流，讓我可以用同樣的時間服務更多客戶。」');
-    for (const pill of ['10 年全端與原生產品開發', 'AI 應用規劃認證與機構合作講師', '企業系統交付與資安沙盒實務', '1 個月內含金流產品上線能力']) {
+    for (const pill of ['9 年全端與原生產品開發', 'AI 應用規劃認證與機構合作講師', '企業系統交付與資安沙盒實務', '1 個月內含金流產品上線能力']) {
       expect(fit).toContain(pill);
     }
     for (const value of ['accept_4500', 'decline_budget', 'decline_format', 'decline_barter', 'copy', 'drift', 'productize', 'explore', 'solo', 'pro_emp', 'team_poc']) {
@@ -204,7 +205,7 @@ describe('/workflow-fit and /workflow-checklist pages', () => {
     expect(fit).not.toMatch(/track\([^)]*noteInput\.value/);
   });
 
-  test('has no backend call, prototype artifacts or dead links', () => {
+  test('posts bookings to /api/workflow-fit and has no prototype artifacts or dead links', () => {
     for (const page of [fit, checklist]) {
       expect(page).not.toContain('telemetry-drawer');
       expect(page).not.toContain('./index.html');
@@ -213,7 +214,28 @@ describe('/workflow-fit and /workflow-checklist pages', () => {
       expect(page).not.toContain('僅作本機原型測試');
       expect(page).not.toContain('innerHTML');
     }
-    expect(fit).not.toContain('/api/workflow-fit');
+    expect(fit).toMatch(/fetch\('\/api\/workflow-fit',\s*\{\s*method:\s*'POST'/);
+    const submitStart = fit.indexOf("form.addEventListener('submit'");
+    expect(submitStart).toBeGreaterThan(-1);
+    const submitHandler = fit.slice(submitStart);
+    const hiddenCheckIdx = submitHandler.indexOf('gate4.hidden');
+    const fetchIdx = submitHandler.indexOf("fetch('/api/workflow-fit'");
+    const nonNullMessageReturn = submitHandler.match(/if\s*\(message\s*!==\s*null\)\s*\{[\s\S]*?return;\s*\}/);
+    expect(nonNullMessageReturn).not.toBeNull();
+    const nonNullReturnIdx = nonNullMessageReturn!.index!;
+    const submittedEventIdx = submitHandler.indexOf("'workflow_fit_contact_submitted'");
+    const renderResultIdx = submitHandler.indexOf('renderResult(');
+    expect(hiddenCheckIdx).toBeGreaterThan(-1);
+    expect(fetchIdx).toBeGreaterThan(hiddenCheckIdx);
+    expect(nonNullReturnIdx).toBeGreaterThan(fetchIdx);
+    expect(submittedEventIdx).toBeGreaterThan(nonNullReturnIdx);
+    expect(renderResultIdx).toBeGreaterThan(fetchIdx);
+    expect(fit).not.toContain('@dawsonwang');
+    expect(fit).toContain("import { LINK_GROUPS } from '../data/link-hub';");
+    expect(fit).toContain("hubHref('threads')");
+    expect(fit).toContain("hubHref('line')");
+    expect(fit).toContain('href={threadsHref}');
+    expect(fit).toContain('href={lineHref}');
 
     const pageExists = (href: string) => {
       const clean = href.split('#')[0].replace(/^\//, '');

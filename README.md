@@ -45,7 +45,7 @@ Semantic search generation uses Cloudflare Workers AI:
 
 The inquiry API uses additional deployment secrets documented in `.env.example`.
 
-Server routes (`/api/embed`, `/api/inquiry`) read these through `readEnv()` in
+Server routes (`/api/embed`, `/api/inquiry`, `/api/workflow-fit`) read these through `readEnv()` in
 `src/lib/runtime-env.ts`, which resolves `process.env` per request and falls back to
 `import.meta.env` for `astro dev`. Do not read secrets from `import.meta.env` directly in
 server code: Astro inlines it at build time, so a prebuilt deploy would freeze — or blank
