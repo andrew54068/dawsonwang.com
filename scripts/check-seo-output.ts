@@ -891,7 +891,7 @@ if (!existsSync(outDir)) {
   const credentialPages: Array<[string, string, string[]]> = [
     ['/', home, [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`, `${sessions}場`, `${attendees}人次`, `${sessions} 場授課`, `${venues} 個單位`, `${attendees} 人次`]],
     ['/speaking', speaking, [`授課單位${venues}`, `授課場次${sessions}`, `累積人次${attendees}`, ...ENGAGEMENTS.flatMap(e => e.sessions ?? [])]],
-    ['/tech-profile', techProfile, [`${YEARS_OF_EXPERIENCE} 年工程資歷`, `${YEARS_OF_EXPERIENCE}年Web`, `${sessions} 場授課與分享`, `${attendees} 累積學員人次`]],
+    ['/tech-profile', techProfile, [`${YEARS_OF_EXPERIENCE} 年工程資歷`, `${YEARS_OF_EXPERIENCE}年`, `${sessions} 場授課與分享`, `${attendees} 累積學員人次`]],
     ['/workflow-fit', readGenerated('workflow-fit/index.html'), [`${YEARS_OF_EXPERIENCE} 年全端與原生產品開發`]],
   ];
   if (latestDay) credentialPages.push([`/day/${latestDay}`, readGenerated(`day/${latestDay}/index.html`), [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`]]);
