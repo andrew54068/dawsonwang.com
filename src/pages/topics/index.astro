@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TopicCard from '../../components/TopicCard.astro';
 import Hl from '../../components/home/Hl.astro';
 import { topicsWithPosts, daysForTopic } from '../../lib/topics';
+import { READING_ENTRY_SLUGS } from '../../data/topics';
 import { SITE_URL, breadcrumbJsonLd } from '../../lib/seo';
 import { ARTICLE_TYPES, FRESHNESS, classificationForDay } from '../../lib/article-taxonomy';
 
@@ -15,8 +16,8 @@ const topics = topicsWithPosts(validDayNumbers).map(t => ({
 }));
 const topicTitleList = topics.map(topic => topic.title).join('、');
 const countFor = (axis: 'types' | 'freshness', slug: string) => days.filter(day => classificationForDay(day.data.dayNumber)?.[axis].includes(slug)).length;
-const subjectTopics = topics.filter(t => !['beginner', 'cases'].includes(t.slug));
-const otherTopics = topics.filter(t => ['beginner', 'cases'].includes(t.slug));
+const subjectTopics = topics.filter(t => !READING_ENTRY_SLUGS.includes(t.slug));
+const otherTopics = topics.filter(t => READING_ENTRY_SLUGS.includes(t.slug));
 
 // DefinedTermSet hub: models the topic list as a controlled vocabulary / taxonomy.
 // Single source of truth — references only topics backed by at least one tagged day,
