@@ -3,7 +3,7 @@ import path from 'node:path';
 import { test, expect } from 'vitest';
 import { topicsForDay, daysForTopic, topicBySlug, topicsWithPosts, allTopics } from '../src/lib/topics';
 import { chipVariantFor } from '../src/lib/topics';
-import { DAY_TOPICS } from '../src/data/topics';
+import { DAY_TOPICS, READING_ENTRY_SLUGS } from '../src/data/topics';
 
 const CONTENT_DIR = path.resolve(import.meta.dirname, '../100days/content');
 
@@ -70,6 +70,15 @@ test('chipVariantFor defaults to outline for untagged or unknown slugs', () => {
 test('the taxonomy keeps an entry point for newcomers', () => {
   expect(topicBySlug('beginner')).toBeDefined();
   expect(daysForTopic('beginner').length).toBeGreaterThan(0);
+});
+
+test('advanced articles have their own entry and never double as beginner reading', () => {
+  expect(READING_ENTRY_SLUGS).toContain('advanced');
+  const advanced = daysForTopic('advanced');
+  expect(advanced.length).toBeGreaterThan(0);
+  expect(advanced.filter(day => topicsForDay(day).includes('beginner'))).toEqual([]);
+  // slugs[0] is the articleSection in structured data, so it must stay a subject.
+  expect(advanced.filter(day => topicsForDay(day)[0] === 'advanced')).toEqual([]);
 });
 
 test('topic slugs are unique', () => {

@@ -7,6 +7,7 @@
 - `src/data/topics.ts`：主題定義與每篇 `DAY_TOPICS`。第一個主題仍是 SEO 的 articleSection；先選主要內容，避免因提到工具就加標籤。
 - `src/data/article-classification.json`：逐篇 `types`、`freshness`、`reason`、`sourceHash`。SHA-256 對應完整原始 `source.md` bytes；`reason` 記錄分類理由及原稿中的推測界線，不輸出到文章頁。
 - `src/lib/article-taxonomy.ts`：七種文章類型、三種時效性與篩選規則。
+- `/topics/advanced`（進階技術）：代表讀者程度的閱讀入口，只從 `/topics` 頁尾與 `/days` 篩選器連結，不放首頁或導覽列。收錄標準：讀者需有開發經驗，且文章深入拆解原始碼、架構或實測；不與 `beginner` 並用。由人工在 `DAY_TOPICS` 加上，`yarn categorize` 不會自動標記，`--retag` 或 `--day` 會移除，重跑後要補回。
 - 舊 `/topics/beginner` 與 `/topics/cases` 保留為其他閱讀入口；前者代表讀者程度，後者保留既有案例／現場並納入案例復盤，並非新的主要主題。
 
 ## 新增或修訂文章

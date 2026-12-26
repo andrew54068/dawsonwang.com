@@ -1,5 +1,6 @@
 ---
 import { chipVariantFor, topicBySlug } from '../lib/topics';
+import { READING_ENTRY_SLUGS } from '../data/topics';
 import { classificationForDay, classificationLinksForDay } from '../lib/article-taxonomy';
 
 interface Props {
@@ -23,7 +24,7 @@ const filterRecord = { dayNumber, title: subtitle, topics: topicSlugs, types: cl
   {topics.length > 0 && (
     <span class="post-tags">
       {links.filter(t => t.axis === 'type').map(t => <a class="tag tag-brick" href={t.href}>{t.title}</a>)}
-      {topics.filter(t => !['beginner', 'cases'].includes(t.slug)).map(t => <a class={`tag tag-${t.variant}`} href={`/topics/${t.slug}`}>{t.title}</a>)}
+      {topics.filter(t => !READING_ENTRY_SLUGS.includes(t.slug)).map(t => <a class={`tag tag-${t.variant}`} href={`/topics/${t.slug}`}>{t.title}</a>)}
       {links.filter(t => t.axis === 'freshness').map(t => <a class="tag tag-outline" href={t.href} title={t.blurb}>{t.title}</a>)}
     </span>
   )}

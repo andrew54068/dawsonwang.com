@@ -1,10 +1,15 @@
 ---
 import { ARTICLE_TYPES, FRESHNESS } from '../lib/article-taxonomy';
+import { READING_ENTRY_SLUGS } from '../data/topics';
 import { topicsWithPosts } from '../lib/topics';
 
 interface Props { dayNumbers: number[] }
 const { dayNumbers } = Astro.props;
-const topics = topicsWithPosts(dayNumbers).filter(t => !['beginner', 'cases'].includes(t.slug));
+const allTopics = topicsWithPosts(dayNumbers);
+const topics = [
+  ...allTopics.filter(t => !READING_ENTRY_SLUGS.includes(t.slug)),
+  ...allTopics.filter(t => READING_ENTRY_SLUGS.includes(t.slug)),
+];
 ---
 <div class="article-browser" data-article-browser>
   <form id="search-form" action="/days" method="get" class="article-filters" aria-label="篩選文章" data-pagefind-ignore>
@@ -24,8 +29,6 @@ const topics = topicsWithPosts(dayNumbers).filter(t => !['beginner', 'cases'].in
         <legend class="sr-only">內容主題</legend>
         <div class="filter-options">
           {topics.map(t => <label title={t.blurb}><input type="checkbox" name="topic" value={t.slug} /><span>{t.title}</span></label>)}
-          <label><input type="checkbox" name="topic" value="beginner" /><span>新手入門</span></label>
-          <label><input type="checkbox" name="topic" value="cases" /><span>案例與現場</span></label>
         </div>
       </fieldset>
     </details>
