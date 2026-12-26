@@ -1,6 +1,6 @@
 ---
-import { ARTICLE_TYPES, FRESHNESS } from '../lib/article-taxonomy';
-import { READING_ENTRY_SLUGS } from '../data/topics';
+import { ARTICLE_TYPES, FRESHNESS, LEVELS } from '../lib/article-taxonomy';
+import { LEVEL_SLUGS, READING_ENTRY_SLUGS } from '../data/topics';
 import { topicsWithPosts } from '../lib/topics';
 
 interface Props { dayNumbers: number[] }
@@ -8,7 +8,7 @@ const { dayNumbers } = Astro.props;
 const allTopics = topicsWithPosts(dayNumbers);
 const topics = [
   ...allTopics.filter(t => !READING_ENTRY_SLUGS.includes(t.slug)),
-  ...allTopics.filter(t => READING_ENTRY_SLUGS.includes(t.slug)),
+  ...allTopics.filter(t => READING_ENTRY_SLUGS.includes(t.slug) && !LEVEL_SLUGS.includes(t.slug)),
 ];
 ---
 <div class="article-browser" data-article-browser>
@@ -21,6 +21,12 @@ const topics = [
       <legend>文章類型 <span>你想從這篇得到什麼？</span></legend>
       <div class="filter-options type-options">
         {ARTICLE_TYPES.map(t => <label title={t.blurb}><input type="checkbox" name="type" value={t.slug} /><span>{t.title}</span></label>)}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>閱讀程度 <span>沒有標示的文章，不特別區分程度</span></legend>
+      <div class="filter-options">
+        {LEVELS.map(t => <label title={t.blurb}><input type="checkbox" name="level" value={t.slug} /><span>{t.title}</span></label>)}
       </div>
     </fieldset>
     <details class="topic-options">
