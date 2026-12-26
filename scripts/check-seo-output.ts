@@ -4,6 +4,7 @@ import { TOPICS, DAY_TOPICS } from '../src/data/topics';
 import { PROJECTS } from '../src/data/projects';
 import { SERVICES } from '../src/data/services';
 import { PERSON_SAME_AS_URLS, PERSON_X_URL } from '../src/data/profiles';
+import { TEACHING_TOTALS, YEARS_OF_EXPERIENCE } from '../src/data/credentials';
 import { ENGAGEMENTS, LECTURE_SESSIONS } from '../src/data/speaking';
 import { findOgImage } from '../src/lib/content-loader';
 
@@ -555,8 +556,8 @@ if (!existsSync(outDir)) {
   assertIncludes(speaking, '4.82 / 5', '/speaking recent hospital survey average score');
   assertIncludes(speaking, '29 / 33', '/speaking recent hospital survey hands-on completion');
   assertIncludes(speaking, '31 / 33', '/speaking recent hospital survey work intent');
-  assertIncludes(speaking, '>11</dd>', '/speaking verified session count');
-  assertIncludes(speaking, '>290+</dd>', '/speaking conservative attendee total');
+  assertIncludes(speaking, `>${TEACHING_TOTALS.sessions}</dd>`, '/speaking verified session count');
+  assertIncludes(speaking, `>${TEACHING_TOTALS.attendees}</dd>`, '/speaking conservative attendee total');
   for (const session of ['06/27 奇美醫院總院', '07/04 奇美醫院總院', '07/16 柳營奇美醫院', '07/31 部立臺南醫院', '09/07 臺南新樓醫院', '09/17 佳里奇美醫院', '09/21 柳營奇美醫院']) {
     assertIncludes(speaking, session, `/speaking hospital session ${session}`);
   }
@@ -884,6 +885,23 @@ if (!existsSync(outDir)) {
   const techProfileJsonLd = extractJsonLdScript(techProfile, '/tech-profile');
   assertRootEntityGraph(techProfileJsonLd, '/tech-profile');
   assertIncludes(techProfileJsonLd, `"@id":"${siteUrl}/tech-profile#breadcrumb"`, '/tech-profile BreadcrumbList @id');
+
+  // Headline credentials: every current-facing page shows the shared numbers, never the retired ones.
+  const { sessions, venues, attendees } = TEACHING_TOTALS;
+  const credentialPages: Array<[string, string, string[]]> = [
+    ['/', home, [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`, `${sessions}場`, `${attendees}人次`, `${sessions} 場授課`, `${venues} 個單位`, `${attendees} 人次`]],
+    ['/speaking', speaking, [`授課單位${venues}`, `授課場次${sessions}`, `累積人次${attendees}`, ...ENGAGEMENTS.flatMap(e => e.sessions ?? [])]],
+    ['/tech-profile', techProfile, [`${YEARS_OF_EXPERIENCE} 年工程資歷`, `${YEARS_OF_EXPERIENCE}年`, `${sessions} 場授課與分享`, `${attendees} 累積學員人次`]],
+    ['/workflow-fit', readGenerated('workflow-fit/index.html'), [`${YEARS_OF_EXPERIENCE} 年全端與原生產品開發`]],
+  ];
+  if (latestDay) credentialPages.push([`/day/${latestDay}`, readGenerated(`day/${latestDay}/index.html`), [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`]]);
+  for (const [route, html, expected] of credentialPages) {
+    const text = html.replace(/<[^>]+>/g, '');
+    for (const value of expected) assertIncludes(text, value, `${route} credentials`);
+    if (/(?<!\d)9\+? ?年(?:新創|軟體|全端|跨國|工程)|九年完整/.test(html)) fail(`${route} still shows the retired 9-year figure`);
+  }
+  assertIncludes(readGenerated('rss.xml'), `${YEARS_OF_EXPERIENCE} 年軟體開發經驗`, 'rss.xml credentials');
+  note(`credentials on ${credentialPages.map(([route]) => route).join(', ')}, rss.xml: ${YEARS_OF_EXPERIENCE} 年, ${sessions} 場, ${venues} 個單位, ${attendees} 人次`);
 
   // /business-registration public guide — sanitized Article + BreadcrumbList JSON-LD.
   const businessRegistration = readGenerated('business-registration/index.html');
