@@ -1,4 +1,5 @@
 ---
+import { TEACHING_TOTALS } from '../../data/credentials';
 import { ENGAGEMENTS, RECENT_HOSPITAL_SURVEY, TESTIMONIALS } from '../../data/speaking';
 
 const teacherWorkshop = ENGAGEMENTS.find(engagement => engagement.slug === 'ccvs');
@@ -45,10 +46,10 @@ const photos = [
         </p>
       </div>
       <ul class="scale-pills" aria-label="授課規模">
-        <li><b>8</b> 場授課</li>
-        <li><b>6</b> 個單位</li>
-        <li><b>250+</b> 人次</li>
-        <li>醫療與教育</li>
+        <li><b>{TEACHING_TOTALS.sessions}</b> 場授課</li>
+        <li><b>{TEACHING_TOTALS.venues}</b> 個單位</li>
+        <li><b>{TEACHING_TOTALS.attendees}</b> 人次</li>
+        <li>醫療 · 教育 · 接案 · 顧問</li>
       </ul>
     </div>
 

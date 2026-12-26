@@ -1,4 +1,5 @@
 ---
+import { YEARS_OF_EXPERIENCE } from '../data/credentials';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   CAREER_TIMELINE,
@@ -39,7 +40,7 @@ const JUMP_SECTIONS = [
   { id: 'capabilities', label: '系統畫面與技術佐證' },
   { id: 'enterprise', label: '2026 企業實績' },
   { id: 'training', label: '授課與社群實景' },
-  { id: 'timeline', label: '9 年工程資歷' },
+  { id: 'timeline', label: `${YEARS_OF_EXPERIENCE} 年工程資歷` },
 ];
 ---
 <BaseLayout
@@ -68,7 +69,7 @@ const JUMP_SECTIONS = [
           </h1>
 
           <p class="hero-sub load" style="--d:2">
-            國立臺灣師範大學電機工程學系畢業，具備 <strong>9 年跨國軟體產品研發（Web / macOS / iOS / Cloud）與全端系統架構經驗</strong>。2026 年相繼創立<strong>隨宇科技工作室（7 月）</strong>與<strong>格源有限公司（10 月）</strong>，一年內完成<strong>多案 NT$ 50 萬＋級別企業系統建置、品牌旅行社 AI 雲端自動化平台、大型醫療體系 7 場巡迴企業 AI 內訓與資策會（III）合作授課</strong>，並獲 <strong>NVIDIA × MSI 微星科技</strong>官方邀請擔任技術內容合作創作者。
+            國立臺灣師範大學電機工程學系畢業，具備 <strong>{YEARS_OF_EXPERIENCE} 年跨國軟體產品研發（Web / macOS / iOS / Cloud）與全端系統架構經驗</strong>。2026 年相繼創立<strong>隨宇科技工作室（7 月）</strong>與<strong>格源有限公司（10 月）</strong>，一年內完成<strong>多案 NT$ 50 萬＋級別企業系統建置、品牌旅行社 AI 雲端自動化平台、大型醫療體系 7 場巡迴企業 AI 內訓與資策會（III）合作授課</strong>，並獲 <strong>NVIDIA × MSI 微星科技</strong>官方邀請擔任技術內容合作創作者。
           </p>
 
           <ul class="hero-trust load" style="--d:3">
@@ -318,7 +319,7 @@ const JUMP_SECTIONS = [
     <section class="sec" id="timeline" aria-labelledby="tl-title">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow">九年完整軟體工程與創業顧問軌跡</p>
+          <p class="eyebrow">{YEARS_OF_EXPERIENCE} 年完整軟體工程與創業顧問軌跡</p>
           <h2 id="tl-title">從跨國產品核心工程師，到獨立創辦兩間科技顧問與軟體事業。</h2>
         </div>
 

@@ -1,3 +1,5 @@
+import { TEACHING_TOTALS, YEARS_OF_EXPERIENCE } from './credentials';
+
 export interface TechShot {
   tabLabel?: string;
   src: string;
@@ -70,7 +72,7 @@ export interface StackCategory {
 export const TECH_PROFILE_META = {
   title: '技術實力與顧問實績簡介',
   description:
-    '王宇和（拐子／Dawson Wang）｜9 年軟體工程資歷、經濟部產業人才能力鑑定（iPAS）AI 應用規劃師（中級）、資策會合作講師、企業 AI 內訓顧問、TrAIgon 踹共 AI 小聚主辦人。具備多案 NT$ 50萬+ 企業系統整合、macOS/iOS 原生開發、金流串接、3D 互動空間視覺化與多代理人媒合引擎落地實績。',
+    `王宇和（拐子／Dawson Wang）｜${YEARS_OF_EXPERIENCE} 年軟體工程資歷、經濟部產業人才能力鑑定（iPAS）AI 應用規劃師（中級）、資策會合作講師、企業 AI 內訓顧問、TrAIgon 踹共 AI 小聚主辦人。具備多案 NT$ 50萬+ 企業系統整合、macOS/iOS 原生開發、金流串接、3D 互動空間視覺化與多代理人媒合引擎落地實績。`,
   portraitSrc: '/dawson-portrait.webp',
   portraitWidth: 1024,
   portraitHeight: 1536,
@@ -78,7 +80,7 @@ export const TECH_PROFILE_META = {
 } as const;
 
 export const TECH_PROFILE_STICKERS = [
-  { num: '9+', unit: '年', label: 'Web・macOS・iOS 全端產品工程資歷' },
+  { num: `${YEARS_OF_EXPERIENCE}`, unit: '年', label: 'Web・macOS・iOS 全端產品工程資歷' },
   { num: 'NT$ 50萬', unit: '+', label: '2026 多案大型企業核心系統簽約交付' },
   { num: '300+', unit: '天', label: '每日公開一篇 AI 實作（獲 NVIDIA/MSI 合作）' },
   { num: '4.82', unit: '/ 5', label: '企業與醫院 AI 內訓匿名問卷平均（250+ 人次）' },
@@ -284,8 +286,8 @@ export const ENTERPRISE_CASES: EnterpriseCase[] = [
 ];
 
 export const TRAINING_SCALE_PILLS = [
-  { value: '10+', label: '場企業與機構專訓' },
-  { value: '250+', label: '累積學員人次' },
+  { value: `${TEACHING_TOTALS.sessions}`, label: '場授課與分享' },
+  { value: TEACHING_TOTALS.attendees, label: '累積學員人次' },
   { value: '4.82', label: '/ 5 匿名滿意度' },
   { value: '8+', label: '場實體 AI 小聚主辦' },
 ] as const;

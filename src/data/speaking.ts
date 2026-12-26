@@ -144,11 +144,11 @@ export const ENGAGEMENTS: Engagement[] = [
     slug: 'iii-consultant-exchange',
     venue: '資策會',
     title: '數位轉型顧問交流會',
-    when: '2026 年 11 月 · 2 場',
-    // 11/05 at 民生科服大樓 (shared with Bogi, livestreamed); 11/13 solo talk.
-    // Dates come from the organiser's LINE thread and the deck's Q&A log.
+    when: '2026 年 11 月 · 3 場',
+    // 11/05 民生科服大樓 (shared with Bogi, livestreamed); 11/13 農會大樓;
+    // 11/17 民生科服大樓. Dates, venues and agendas come from the organiser.
     start: '2026-11-05',
-    end: '2026-11-13',
+    end: '2026-11-17',
     format: '分享加現場 Q&A · 實體與直播',
     attendance: 'mixed',
     audience: '資策會培訓中的數位轉型顧問，輔導資通訊、電子資訊、金屬製造等產業的企業',
@@ -163,11 +163,13 @@ export const ENGAGEMENTS: Engagement[] = [
     sessions: [
       '11/05 Context 與需求釐清（與 Bogi 共同分享）',
       '11/13 變與不變：什麼交給 AI，什麼交給程式',
+      '11/17 近三個月 AI 新聞：做出來變便宜了，顧得好變值錢了',
     ],
     // 11/05 is a shared deck with Bogi; #28 opens Dawson's Context segment.
     decks: [
       { url: 'https://iii-talk.andrew0424718012-8f5.workers.dev/#28', title: '導入 AI，先從一個點開始', segment: '11/05 Context 段落' },
       { url: 'https://iii-talk-dawson.andrew0424718012-8f5.workers.dev/', title: '變與不變｜什麼交給 AI，什麼交給程式', segment: '11/13' },
+      { url: 'https://ai-news-talk.andrew0424718012-8f5.workers.dev/', title: '做出來變便宜了｜近三個月 AI 新聞', segment: '11/17' },
     ],
     days: [],
   },

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { TEACHING_TOTALS } from '../data/credentials';
 import { ENGAGEMENTS, LECTURE_SESSIONS, PRINCIPLES, RECENT_HOSPITAL_SURVEY, type Attendance, type Engagement } from '../data/speaking';
 import { SITE_URL, absoluteUrl, breadcrumbJsonLd } from '../lib/seo';
 
@@ -42,17 +43,7 @@ const resolved: ResolvedEngagement[] = ENGAGEMENTS.map(engagement => ({
 
 const principles = PRINCIPLES.map(p => ({ ...p, href: dayHref(p.day, `principle "${p.title}"`) }));
 
-// Eight host units: six physical teaching sites, 接案人生研究所, and 資策會.
-// A grouped engagement is not the same thing as a host unit.
-const venueCount = 8;
-// Seven hospital sessions, the two-day 中正高工 workshop (one engagement),
-// the 2026-10-22 community talk, and the two 資策會 talks (11/05, 11/13).
-const sessionCount = 11;
-// Conservative existing floor of 250+, plus 40+ at 接案人生研究所
-// (attendance supplied by the speaker, not an inferred count from photos).
-// 資策會 headcounts are not recorded yet (11/05 had 9 on-site sign-ups plus a
-// livestream), so they do not raise the floor.
-const attendeeTotal = '290+';
+const { venues: venueCount, sessions: sessionCount, attendees: attendeeTotal } = TEACHING_TOTALS;
 
 const speakingTitle = 'AI 講師 · 企業內訓與教師研習';
 const speakingDescription = '醫療院所內訓、高中職教師研習、衛福部支持的 AI 應用課程。課程以實作為主——走完課程學員電腦裡真的多出一份成品，而且掛得上網路。全部簡報公開可看。';
