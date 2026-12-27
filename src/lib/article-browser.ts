@@ -1,6 +1,7 @@
 import {
   ARTICLE_TYPES,
   FRESHNESS,
+  LEVELS,
   articleFilterQuery,
   matchesArticleFacets,
   matchesArticleFilters,
@@ -70,7 +71,7 @@ export function hasLegacySearchAliases(rawSearch: string): boolean {
 }
 
 export function formatFilterSummary(state: ArticleBrowserState): string {
-  const groups = [[state.types, ARTICLE_TYPES], [state.topics, TOPICS], [state.freshness, FRESHNESS]] as const;
+  const groups = [[state.types, ARTICLE_TYPES], [state.levels, LEVELS], [state.topics, TOPICS], [state.freshness, FRESHNESS]] as const;
   const descriptions = groups
     .filter(([values]) => values.length)
     .map(([values, vocabulary]) => values.map(slug => vocabulary.find(t => t.slug === slug)?.title).join(' 或 '));
@@ -81,13 +82,13 @@ export function formatFilterSummary(state: ArticleBrowserState): string {
 }
 
 export function hasActiveFacets(
-  state: Pick<ArticleBrowserState, 'types' | 'topics' | 'freshness'>,
+  state: Pick<ArticleBrowserState, 'types' | 'levels' | 'topics' | 'freshness'>,
 ): boolean {
-  return Boolean(state.types.length || state.topics.length || state.freshness.length);
+  return Boolean(state.types.length || state.levels.length || state.topics.length || state.freshness.length);
 }
 
 export function semanticTopKForState(
-  state: Pick<ArticleBrowserState, 'types' | 'topics' | 'freshness'>,
+  state: Pick<ArticleBrowserState, 'types' | 'levels' | 'topics' | 'freshness'>,
 ): number {
   return hasActiveFacets(state) ? SEMANTIC_FACETED_TOP_K : SEMANTIC_TOP_K;
 }
@@ -297,8 +298,10 @@ export function setupArticleBrowser(root: HTMLElement): void {
 
     if (syncForm) {
       for (const input of checkboxes) {
-        const values = input.name === 'type' ? state.types : input.name === 'topic' ? state.topics : state.freshness;
-        input.checked = values.includes(input.value);
+        const values: Record<string, string[]> = {
+          type: state.types, level: state.levels, topic: state.topics, freshness: state.freshness,
+        };
+        input.checked = values[input.name]?.includes(input.value) ?? false;
       }
       query.value = state.query;
       setMode(state.mode);

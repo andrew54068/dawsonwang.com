@@ -18,7 +18,7 @@ test('article types and freshness are separate vocabularies', () => {
 
 test('filter URLs ignore invalid values and deduplicate valid values', () => {
   expect(parseArticleFilters(new URLSearchParams('type=fundamentals&type=bogus&type=fundamentals&topic=local-llm&freshness=evergreen&q= 量化 '))).toEqual({
-    types: ['fundamentals'], topics: ['local-llm'], freshness: ['evergreen'], query: '量化',
+    types: ['fundamentals'], levels: [], topics: ['local-llm'], freshness: ['evergreen'], query: '量化',
   });
   const filters = parseArticleFilters(new URLSearchParams('type=methods&type=fundamentals&topic=security&q=權限'));
   expect(parseArticleFilters(new URLSearchParams(articleFilterQuery(filters)))).toEqual(filters);
@@ -32,13 +32,25 @@ test('filter values are case sensitive and search input is bounded', () => {
 });
 
 const record = { dayNumber: 1, title: 'Q4 Q8 FP16 差在哪', topics: ['local-llm', 'model-fundamentals'], types: ['fundamentals'], freshness: ['evergreen', 'versioned'] };
-const empty = { types: [], topics: [], freshness: [], query: '' };
+const empty = { types: [], levels: [], topics: [], freshness: [], query: '' };
 
 test('OR within an axis and AND between axes, including mixed freshness', () => {
   expect(matchesArticleFilters(record, { ...empty, types: ['fundamentals', 'tools'], topics: ['security', 'local-llm'], freshness: ['evergreen'] })).toBe(true);
   expect(matchesArticleFilters(record, { ...empty, types: ['tools'], topics: ['local-llm'] })).toBe(false);
   expect(matchesArticleFilters(record, { ...empty, freshness: ['versioned'], query: 'fp16' })).toBe(true);
   expect(matchesArticleFilters(record, { ...empty, query: '不存在' })).toBe(false);
+});
+
+test('reading level narrows other axes, and old topic links still select it', () => {
+  const article = { ...record, topics: ['security', 'beginner'] };
+  const filters = parseArticleFilters(new URLSearchParams('topic=security&level=beginner'));
+  expect(matchesArticleFilters(article, filters)).toBe(true);
+  expect(matchesArticleFilters({ ...article, topics: ['security', 'advanced'] }, filters)).toBe(false);
+  expect(matchesArticleFilters({ ...article, topics: ['agents', 'beginner'] }, filters)).toBe(false);
+
+  const legacy = parseArticleFilters(new URLSearchParams('topic=beginner&topic=security'));
+  expect(legacy).toEqual(filters);
+  expect(articleFilterQuery(legacy)).toBe('level=beginner&topic=security');
 });
 
 test('new articles without editorial tags remain visible without inventing long-term value', () => {
@@ -55,6 +67,7 @@ test('combined facets + q + mode round-trip and omit default keyword mode', () =
   );
   expect(semanticState).toEqual({
     types: ['fundamentals'],
+    levels: [],
     topics: ['local-llm'],
     freshness: ['evergreen'],
     query: '量化',
@@ -69,6 +82,7 @@ test('combined facets + q + mode round-trip and omit default keyword mode', () =
   const keywordState = parseArticleBrowserState('?type=methods&q=MCP&mode=keyword');
   expect(keywordState).toEqual({
     types: ['methods'],
+    levels: [],
     topics: [],
     freshness: [],
     query: 'MCP',
@@ -81,6 +95,7 @@ test('normalizes legacy /search ?keywords=...&type=semantic aliases without coll
   const legacyOnly = parseArticleBrowserState('?keywords=自動化&type=semantic');
   expect(legacyOnly).toEqual({
     types: [],
+    levels: [],
     topics: [],
     freshness: [],
     query: '自動化',
@@ -91,6 +106,7 @@ test('normalizes legacy /search ?keywords=...&type=semantic aliases without coll
   const mixedWithTaxonomyType = parseArticleBrowserState('?type=fundamentals&type=semantic&query=本地模型');
   expect(mixedWithTaxonomyType).toEqual({
     types: ['fundamentals'],
+    levels: [],
     topics: [],
     freshness: [],
     query: '本地模型',
@@ -103,10 +119,10 @@ test('normalizes legacy /search ?keywords=...&type=semantic aliases without coll
 
 test('matchesArticleFacets checks facet axes independently of literal title matching', () => {
   expect(
-    matchesArticleFacets(record, { types: ['fundamentals'], topics: ['local-llm'], freshness: ['evergreen'] }),
+    matchesArticleFacets(record, { types: ['fundamentals'], levels: [], topics: ['local-llm'], freshness: ['evergreen'] }),
   ).toBe(true);
   expect(
-    matchesArticleFacets(record, { types: ['tutorials'], topics: ['local-llm'], freshness: ['evergreen'] }),
+    matchesArticleFacets(record, { types: ['tutorials'], levels: [], topics: ['local-llm'], freshness: ['evergreen'] }),
   ).toBe(false);
 });
 

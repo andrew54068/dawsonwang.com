@@ -1,5 +1,5 @@
 import classification from '../data/article-classification.json';
-import { TOPICS } from '../data/topics';
+import { LEVEL_SLUGS, TOPICS } from '../data/topics';
 import { DEFAULT_SEARCH_MODE, parseSearchParams, type SearchMode } from './search-params';
 
 export const ARTICLE_TYPES = [
@@ -18,6 +18,9 @@ export const FRESHNESS = [
   { slug: 'timely', title: '時效資訊', blurb: '主要與當時的新聞、活動、優惠或公告有關。' },
 ] as const;
 
+/** Levels are stored as topic slugs in DAY_TOPICS but filter as a separate axis. */
+export const LEVELS = TOPICS.filter(t => LEVEL_SLUGS.includes(t.slug));
+
 export interface ArticleClassification {
   types: string[];
   freshness: string[];
@@ -27,6 +30,7 @@ export interface ArticleClassification {
 
 export interface ArticleFilters {
   types: string[];
+  levels: string[];
   topics: string[];
   freshness: string[];
   query: string;
@@ -62,9 +66,12 @@ export function parseArticleFilters(params: URLSearchParams): ArticleFilters {
     const known = new Set(vocabulary.map(t => t.slug));
     return [...new Set(params.getAll(key).filter(value => known.has(value)))];
   };
+  const topics = values('topic', TOPICS);
   return {
     types: values('type', ARTICLE_TYPES),
-    topics: values('topic', TOPICS),
+    // Links shared before levels had their own axis used ?topic=beginner.
+    levels: [...new Set([...values('level', LEVELS), ...topics.filter(slug => LEVEL_SLUGS.includes(slug))])],
+    topics: topics.filter(slug => !LEVEL_SLUGS.includes(slug)),
     freshness: values('freshness', FRESHNESS),
     query: parseSearchParams(params).query.slice(0, 200),
   };
@@ -80,6 +87,7 @@ export function parseArticleBrowserState(input: string | URLSearchParams): Artic
 export function articleFilterQuery(filters: ArticleFilters): string {
   const params = new URLSearchParams();
   for (const value of filters.types) params.append('type', value);
+  for (const value of filters.levels) params.append('level', value);
   for (const value of filters.topics) params.append('topic', value);
   for (const value of filters.freshness) params.append('freshness', value);
   const query = filters.query.trim().slice(0, 200);
@@ -90,9 +98,10 @@ export function articleFilterQuery(filters: ArticleFilters): string {
 
 export function matchesArticleFacets(
   article: FilterableArticle,
-  filters: Pick<ArticleFilters, 'types' | 'topics' | 'freshness'>,
+  filters: Pick<ArticleFilters, 'types' | 'levels' | 'topics' | 'freshness'>,
 ): boolean {
-  return (['types', 'topics', 'freshness'] as const).every(axis =>
+  const matchesLevel = filters.levels.length === 0 || filters.levels.some(slug => article.topics.includes(slug));
+  return matchesLevel && (['types', 'topics', 'freshness'] as const).every(axis =>
     filters[axis].length === 0 || filters[axis].some(slug => article[axis].includes(slug)),
   );
 }

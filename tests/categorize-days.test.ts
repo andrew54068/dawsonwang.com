@@ -23,7 +23,8 @@ test('every topic rule targets a slug that exists in the taxonomy', () => {
 
 test('every taxonomy topic has a classifier rule, so no topic is unreachable', () => {
   const ruled = new Set(TOPIC_RULES.map(r => r.slug));
-  const missing = TOPICS.map(t => t.slug).filter(s => !ruled.has(s));
+  // 'advanced' is an editorial call about depth, not vocabulary, so it is tagged by hand.
+  const missing = TOPICS.map(t => t.slug).filter(s => s !== 'advanced' && !ruled.has(s));
   expect(missing).toEqual([]);
 });
 

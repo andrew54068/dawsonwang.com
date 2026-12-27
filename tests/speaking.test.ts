@@ -1,7 +1,9 @@
+import { TEACHING_TOTALS } from '../src/data/credentials';
+import { VENUES } from '../src/data/homepage-sections';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { ENGAGEMENTS, TESTIMONIALS } from '../src/data/speaking';
+import { ENGAGEMENTS, ENGAGEMENT_KINDS, TESTIMONIALS } from '../src/data/speaking';
 
 interface ProofTestimonial {
   id: string;
@@ -52,10 +54,19 @@ describe('speaking proof content', () => {
     expect(talk?.audience).toBe('自由工作者與接案工作者');
     expect(talk?.days).toEqual([299]);
 
-    const pageSource = readFileSync(path.join(process.cwd(), 'src/pages/speaking.astro'), 'utf8');
-    expect(pageSource).toContain('const venueCount = 8;');
-    expect(pageSource).toContain('const sessionCount = 11;');
-    expect(pageSource).toContain("const attendeeTotal = '290+';");
+    expect(TEACHING_TOTALS).toEqual({ venues: 8, sessions: 12, attendees: '290+' });
+  });
+
+  test('keeps the headline totals in step with the recorded engagements', () => {
+    // A grouped hospital or 資策會 series lists its sessions; other entries count as one.
+    const sessions = ENGAGEMENTS.reduce((sum, e) => sum + (e.sessions?.length ?? 1), 0);
+    expect(TEACHING_TOTALS.sessions).toBe(sessions);
+    expect(TEACHING_TOTALS.venues).toBe(VENUES.length);
+  });
+
+  test('groups every engagement under the 授課與分享 umbrella', () => {
+    const count = (kind: string) => ENGAGEMENTS.filter(e => e.kind === kind).reduce((sum, e) => sum + (e.sessions?.length ?? 1), 0);
+    expect(ENGAGEMENT_KINDS.map(count)).toEqual([7, 1, 4]);
   });
 
   test('keeps engagement slugs unique for resolved testimonial and slide joins', () => {
