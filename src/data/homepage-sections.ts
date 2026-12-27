@@ -79,4 +79,6 @@ export const VENUES: readonly string[] = [
   '部立臺南醫院',
   '臺南新樓醫院',
   '高雄市立中正高工',
+  '接案人生研究所',
+  '資策會',
 ];

@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ENGAGEMENTS, LECTURE_SESSIONS, PRINCIPLES, RECENT_HOSPITAL_SURVEY, type Attendance, type Engagement } from '../data/speaking';
+import { TEACHING_TOTALS } from '../data/credentials';
+import { ENGAGEMENTS, ENGAGEMENT_KINDS, LECTURE_SESSIONS, LIGHTNING_TALKS, PRINCIPLES, RECENT_HOSPITAL_SURVEY, type Attendance, type Engagement } from '../data/speaking';
 import { SITE_URL, absoluteUrl, breadcrumbJsonLd } from '../lib/seo';
 
 // Curated course photos are resized into public/speaking/. They live in public/
@@ -40,22 +41,20 @@ const resolved: ResolvedEngagement[] = ENGAGEMENTS.map(engagement => ({
   })),
 }));
 
+// 企業與機構內訓 / 教師研習 / 專題分享, each with its own session count.
+const groups = ENGAGEMENT_KINDS.map(kind => {
+  const items = resolved.filter(({ engagement }) => engagement.kind === kind);
+  return { kind, items, sessions: items.reduce((sum, { engagement }) => sum + (engagement.sessions?.length ?? 1), 0) };
+});
+
+const lightningTalks = LIGHTNING_TALKS.map(talk => ({ ...talk, href: dayHref(talk.day, `lightning talk "${talk.title}"`) }));
+
 const principles = PRINCIPLES.map(p => ({ ...p, href: dayHref(p.day, `principle "${p.title}"`) }));
 
-// Eight host units: six physical teaching sites, 接案人生研究所, and 資策會.
-// A grouped engagement is not the same thing as a host unit.
-const venueCount = 8;
-// Seven hospital sessions, the two-day 中正高工 workshop (one engagement),
-// the 2026-10-22 community talk, and the two 資策會 talks (11/05, 11/13).
-const sessionCount = 11;
-// Conservative existing floor of 250+, plus 40+ at 接案人生研究所
-// (attendance supplied by the speaker, not an inferred count from photos).
-// 資策會 headcounts are not recorded yet (11/05 had 9 on-site sign-ups plus a
-// livestream), so they do not raise the floor.
-const attendeeTotal = '290+';
+const { venues: venueCount, sessions: sessionCount, attendees: attendeeTotal } = TEACHING_TOTALS;
 
-const speakingTitle = 'AI 講師 · 企業內訓與教師研習';
-const speakingDescription = '醫療院所內訓、高中職教師研習、衛福部支持的 AI 應用課程。課程以實作為主——走完課程學員電腦裡真的多出一份成品，而且掛得上網路。全部簡報公開可看。';
+const speakingTitle = 'AI 授課與分享 · 企業內訓、教師研習、專題分享';
+const speakingDescription = '醫療院所內訓、高中職教師研習、衛福部支持的 AI 應用課程，以及專題分享。課程以實作為主——走完課程學員電腦裡真的多出一份成品，而且掛得上網路。全部簡報公開可看。';
 const speakingUrl = absoluteUrl('/speaking');
 
 const ATTENDANCE_MODE: Record<Attendance, string> = {
@@ -78,7 +77,7 @@ const speakingJsonLd = {
   primaryImageOfPage: absoluteUrl(HERO_PHOTO),
   mainEntity: {
     '@type': 'ItemList',
-    name: '授課紀錄',
+    name: '授課與分享紀錄',
     numberOfItems: ENGAGEMENTS.length,
     itemListElement: ENGAGEMENTS.map((engagement, index) => ({
       '@type': 'ListItem',
@@ -122,7 +121,7 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
       <section class="hero" aria-labelledby="sp-hero-title">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="kicker load" style="--d:0"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg>講師邀約 · 企業內訓與教師研習</p>
+            <p class="kicker load" style="--d:0"><svg class="icon" aria-hidden="true"><use href="#i-school"/></svg>授課與分享 · 企業內訓、教師研習、專題分享</p>
             <h1 id="sp-hero-title" class="load" style="--d:1">聽完覺得有收穫不算，<br>要<span class="hl">帶著成品<svg class="hl-line" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><path class="draw draw-in" pathLength="1" d="M5 20C48 11 108 7 195 13"/><path class="draw draw-in" pathLength="1" d="M28 30c46-6 104-7 150-3"/></svg></span>離開教室。</h1>
             <p class="hero-sub load" style="--d:2">我教的不是「AI 有哪些工具」，是把 AI 接進你原本就在做的那條流程。走完課程，學員電腦裡真的多出一份可以編輯的成品，而且掛得上網路、別人打得開。</p>
             <div class="hero-ctas load" style="--d:3">
@@ -168,11 +167,11 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
         </div>
 
         <div class="wrap">
-          <dl class="sp-stats" aria-label="授課統計">
-            <div><dt>授課單位</dt><dd>{venueCount}</dd></div>
-            <div><dt>授課場次</dt><dd class="accent">{sessionCount}</dd></div>
+          <dl class="sp-stats" aria-label="授課與分享統計">
+            <div><dt>合作單位</dt><dd>{venueCount}</dd></div>
+            <div><dt>授課與分享</dt><dd class="accent">{sessionCount}</dd></div>
             <div><dt>累積人次</dt><dd>{attendeeTotal}</dd></div>
-            <div><dt>授課領域</dt><dd class="sp-stat-text">醫療 · 教育 · 接案 · 顧問</dd></div>
+            <div><dt>領域</dt><dd class="sp-stat-text">醫療 · 教育 · 接案 · 顧問</dd></div>
           </dl>
         </div>
       </section>
@@ -237,14 +236,17 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
       <section class="band" aria-labelledby="curriculum-title">
         <div class="wrap">
           <div class="sec-head">
-            <p class="eyebrow">課程內容</p>
+            <p class="eyebrow">授課與分享內容</p>
             <h2 id="curriculum-title">先說清楚受眾，<br>再安排每一步實作。</h2>
           </div>
+          {groups.map(group => (
+          <div class="sp-group">
+          <h3 class="sp-group-title">{group.kind}<span>{group.sessions} 場</span></h3>
           <div class="sp-grid2">
-            {resolved.map(({ engagement, dayRefs }) => (
+            {group.items.map(({ engagement, dayRefs }) => (
               <article id={engagement.slug} class="sp-card sp-engagement reveal scroll-mt-20" data-reveal>
                 <p class="sp-index">{engagement.when}</p>
-                <h3>{engagement.venue}<span> · {engagement.title}</span></h3>
+                <h4>{engagement.venue}<span> · {engagement.title}</span></h4>
                 <p class="sp-format">{engagement.format}</p>
                 <dl class="sp-eng-dl">
                   <div><dt>受眾</dt><dd>{engagement.audience}</dd></div>
@@ -257,6 +259,22 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
               </article>
             ))}
           </div>
+          </div>
+          ))}
+          {lightningTalks.length > 0 && (
+            <div class="sp-group">
+              <h3 class="sp-group-title">社群短講<span>不計入上方場次</span></h3>
+              <ul class="sp-lightning">
+                {lightningTalks.map(talk => (
+                  <li>
+                    <span>{talk.date.replaceAll('-', '/')} · {talk.venue}</span>
+                    <a href={talk.deckUrl} rel="noopener" class="text-link">{talk.title} <span aria-hidden="true">↗</span></a>
+                    {talk.href && <a href={talk.href} class="text-link">Day {talk.day}</a>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
 
@@ -332,8 +350,13 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
 
   .speaking-warm .sp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .speaking-warm .sp-card { padding: clamp(24px, 2.6vw, 32px); border-radius: 30px; background: var(--white); box-shadow: var(--shadow-sm); }
-  .speaking-warm .sp-engagement h3 { margin-top: 6px; font-size: 1.4rem; }
-  .speaking-warm .sp-engagement h3 span { color: var(--muted); font-weight: 400; }
+  .speaking-warm .sp-group + .sp-group { margin-top: clamp(36px, 4vw, 56px); }
+  .speaking-warm .sp-group-title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-size: 1.6rem; }
+  .speaking-warm .sp-group-title span { color: var(--leaf-text); font-size: 1rem; font-weight: 700; }
+  .speaking-warm .sp-lightning { display: grid; gap: 12px; }
+  .speaking-warm .sp-lightning li { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .speaking-warm .sp-engagement h4 { margin: 6px 0 0; font-family: var(--f-hand); font-weight: 700; line-height: 1.34; text-wrap: balance; font-size: 1.4rem; }
+  .speaking-warm .sp-engagement h4 span { color: var(--muted); font-weight: 400; }
   .speaking-warm .sp-format { display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: var(--bubble); color: var(--leaf-text); font-weight: 700; font-size: .95rem; }
   .speaking-warm .sp-eng-dl { margin: 20px 0 0; display: grid; gap: 16px; }
   .speaking-warm .sp-eng-dl dt { font-weight: 700; font-size: .98rem; color: var(--leaf-text); margin-bottom: 4px; }

@@ -19,8 +19,13 @@ export interface Deck {
  */
 export type Attendance = 'offline' | 'online' | 'mixed';
 
+/** The three kinds under the 授課與分享 umbrella, in page order. */
+export const ENGAGEMENT_KINDS = ['企業與機構內訓', '教師研習', '專題分享'] as const;
+export type EngagementKind = (typeof ENGAGEMENT_KINDS)[number];
+
 export interface Engagement {
   slug: string;
+  kind: EngagementKind;
   /** Host organisation. */
   venue: string;
   /** Course / talk title. */
@@ -59,6 +64,7 @@ export interface Engagement {
 export const ENGAGEMENTS: Engagement[] = [
   {
     slug: 'ccvs',
+    kind: '教師研習',
     venue: '高雄市立中正高工',
     title: '教師 AI 應用研習',
     when: '2026 年 8 月 4–5 日',
@@ -86,6 +92,7 @@ export const ENGAGEMENTS: Engagement[] = [
   },
   {
     slug: 'moh-hospital-series',
+    kind: '企業與機構內訓',
     venue: '醫療院所系列課程',
     title: '衛福部支持的 AI 應用課程',
     when: '2026 年 6–9 月 · 7 場',
@@ -123,6 +130,7 @@ export const ENGAGEMENTS: Engagement[] = [
   },
   {
     slug: 'freelancer-lab',
+    kind: '專題分享',
     venue: '接案人生研究所 Vol.3',
     title: '接案大小事，AI 可以幫你多少？',
     when: '2026 年 10 月 22 日',
@@ -142,13 +150,14 @@ export const ENGAGEMENTS: Engagement[] = [
   },
   {
     slug: 'iii-consultant-exchange',
+    kind: '專題分享',
     venue: '資策會',
     title: '數位轉型顧問交流會',
-    when: '2026 年 11 月 · 2 場',
-    // 11/05 at 民生科服大樓 (shared with Bogi, livestreamed); 11/13 solo talk.
-    // Dates come from the organiser's LINE thread and the deck's Q&A log.
+    when: '2026 年 11 月 · 3 場',
+    // 11/05 民生科服大樓 (shared with Bogi, livestreamed); 11/13 農會大樓;
+    // 11/17 民生科服大樓. Dates, venues and agendas come from the organiser.
     start: '2026-11-05',
-    end: '2026-11-13',
+    end: '2026-11-17',
     format: '分享加現場 Q&A · 實體與直播',
     attendance: 'mixed',
     audience: '資策會培訓中的數位轉型顧問，輔導資通訊、電子資訊、金屬製造等產業的企業',
@@ -163,13 +172,35 @@ export const ENGAGEMENTS: Engagement[] = [
     sessions: [
       '11/05 Context 與需求釐清（與 Bogi 共同分享）',
       '11/13 變與不變：什麼交給 AI，什麼交給程式',
+      '11/17 近三個月 AI 新聞：做出來變便宜了，顧得好變值錢了',
     ],
     // 11/05 is a shared deck with Bogi; #28 opens Dawson's Context segment.
     decks: [
       { url: 'https://iii-talk.andrew0424718012-8f5.workers.dev/#28', title: '導入 AI，先從一個點開始', segment: '11/05 Context 段落' },
       { url: 'https://iii-talk-dawson.andrew0424718012-8f5.workers.dev/', title: '變與不變｜什麼交給 AI，什麼交給程式', segment: '11/13' },
+      { url: 'https://ai-news-talk.andrew0424718012-8f5.workers.dev/', title: '做出來變便宜了｜近三個月 AI 新聞', segment: '11/17' },
     ],
     days: [],
+  },
+];
+
+export interface LightningTalk {
+  date: string;
+  venue: string;
+  title: string;
+  deckUrl: string;
+  day: number;
+}
+
+// Short community talks. Listed on /speaking but kept out of TEACHING_TOTALS:
+// a three-minute talk is not a teaching session.
+export const LIGHTNING_TALKS: LightningTalk[] = [
+  {
+    date: '2026-11-22',
+    venue: 'Lenny’s Meetup Taipei',
+    title: '為什麼我要重造輪子',
+    deckUrl: 'https://sharing.dawsonwang.com/talks/micdrop-reinvent-wheel/',
+    day: 327,
   },
 ];
 

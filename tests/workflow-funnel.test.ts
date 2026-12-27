@@ -179,7 +179,7 @@ describe('/workflow-fit and /workflow-checklist pages', () => {
     expect(fit).toContain('案例 1｜資深行銷人員 3 小時改造');
     expect(fit).toContain('案例 2｜多案顧問的版本與黑盒風險修復');
     expect(fit).toContain('「我本來以為你要教我怎麼下更好的提示詞，沒想到直接顛覆我的工作流，讓我可以用同樣的時間服務更多客戶。」');
-    for (const pill of ['9 年全端與原生產品開發', 'AI 應用規劃認證與機構合作講師', '企業系統交付與資安沙盒實務', '1 個月內含金流產品上線能力']) {
+    for (const pill of ['${YEARS_OF_EXPERIENCE} 年全端與原生產品開發', 'AI 應用規劃認證與機構合作講師', '企業系統交付與資安沙盒實務', '1 個月內含金流產品上線能力']) {
       expect(fit).toContain(pill);
     }
     for (const value of ['accept_4500', 'decline_budget', 'decline_format', 'decline_barter', 'copy', 'drift', 'productize', 'explore', 'solo', 'pro_emp', 'team_poc']) {
