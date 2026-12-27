@@ -3,7 +3,7 @@ import { VENUES } from '../src/data/homepage-sections';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { ENGAGEMENTS, TESTIMONIALS } from '../src/data/speaking';
+import { ENGAGEMENTS, ENGAGEMENT_KINDS, TESTIMONIALS } from '../src/data/speaking';
 
 interface ProofTestimonial {
   id: string;
@@ -62,6 +62,11 @@ describe('speaking proof content', () => {
     const sessions = ENGAGEMENTS.reduce((sum, e) => sum + (e.sessions?.length ?? 1), 0);
     expect(TEACHING_TOTALS.sessions).toBe(sessions);
     expect(TEACHING_TOTALS.venues).toBe(VENUES.length);
+  });
+
+  test('groups every engagement under the 授課與分享 umbrella', () => {
+    const count = (kind: string) => ENGAGEMENTS.filter(e => e.kind === kind).reduce((sum, e) => sum + (e.sessions?.length ?? 1), 0);
+    expect(ENGAGEMENT_KINDS.map(count)).toEqual([7, 1, 4]);
   });
 
   test('keeps engagement slugs unique for resolved testimonial and slide joins', () => {

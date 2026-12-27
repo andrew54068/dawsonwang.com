@@ -5,7 +5,7 @@ import { PROJECTS } from '../src/data/projects';
 import { SERVICES } from '../src/data/services';
 import { PERSON_SAME_AS_URLS, PERSON_X_URL } from '../src/data/profiles';
 import { TEACHING_TOTALS, YEARS_OF_EXPERIENCE } from '../src/data/credentials';
-import { ENGAGEMENTS, LECTURE_SESSIONS } from '../src/data/speaking';
+import { ENGAGEMENTS, ENGAGEMENT_KINDS, LECTURE_SESSIONS, LIGHTNING_TALKS } from '../src/data/speaking';
 import { findOgImage } from '../src/lib/content-loader';
 
 const root = process.cwd();
@@ -537,7 +537,7 @@ if (!existsSync(outDir)) {
   }
 
   const speaking = readGenerated('speaking/index.html');
-  assertTitleStack(speaking, 'AI 講師 · 企業內訓與教師研習 | Dawson Wang', '/speaking');
+  assertTitleStack(speaking, 'AI 授課與分享 · 企業內訓、教師研習、專題分享 | Dawson Wang', '/speaking');
   assertIncludes(speaking, `<link rel="canonical" href="${siteUrl}/speaking"`, '/speaking canonical');
   assertCanonicalOgUrlParity(speaking, '/speaking');
   assertLocaleStack(speaking, '/speaking');
@@ -889,8 +889,8 @@ if (!existsSync(outDir)) {
   // Headline credentials: every current-facing page shows the shared numbers, never the retired ones.
   const { sessions, venues, attendees } = TEACHING_TOTALS;
   const credentialPages: Array<[string, string, string[]]> = [
-    ['/', home, [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`, `${sessions}場`, `${attendees}人次`, `${sessions} 場授課`, `${venues} 個單位`, `${attendees} 人次`]],
-    ['/speaking', speaking, [`授課單位${venues}`, `授課場次${sessions}`, `累積人次${attendees}`, ...ENGAGEMENTS.flatMap(e => e.sessions ?? [])]],
+    ['/', home, [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`, `${sessions}場`, `${attendees}人次`, `${sessions} 場授課與分享`, `${venues} 個單位`, `${attendees} 人次`]],
+    ['/speaking', speaking, [`合作單位${venues}`, `授課與分享${sessions}`, `累積人次${attendees}`, ...ENGAGEMENT_KINDS, ...LIGHTNING_TALKS.map(t => t.title), ...ENGAGEMENTS.flatMap(e => e.sessions ?? [])]],
     ['/tech-profile', techProfile, [`${YEARS_OF_EXPERIENCE} 年工程資歷`, `${YEARS_OF_EXPERIENCE}年`, `${sessions} 場授課與分享`, `${attendees} 累積學員人次`]],
     ['/workflow-fit', readGenerated('workflow-fit/index.html'), [`${YEARS_OF_EXPERIENCE} 年全端與原生產品開發`]],
   ];
