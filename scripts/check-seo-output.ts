@@ -5,7 +5,7 @@ import { PROJECTS } from '../src/data/projects';
 import { SERVICES } from '../src/data/services';
 import { PERSON_SAME_AS_URLS, PERSON_X_URL } from '../src/data/profiles';
 import { TEACHING_TOTALS, YEARS_OF_EXPERIENCE } from '../src/data/credentials';
-import { ENGAGEMENTS, ENGAGEMENT_KINDS, LECTURE_SESSIONS, LIGHTNING_TALKS } from '../src/data/speaking';
+import { ENGAGEMENTS, ENGAGEMENT_KINDS, LECTURE_SESSIONS, COMMUNITY_TALKS } from '../src/data/speaking';
 import { findOgImage } from '../src/lib/content-loader';
 
 const root = process.cwd();
@@ -561,7 +561,8 @@ if (!existsSync(outDir)) {
   for (const session of ['06/27 奇美醫院總院', '07/04 奇美醫院總院', '07/16 柳營奇美醫院', '07/31 部立臺南醫院', '09/07 臺南新樓醫院', '09/17 佳里奇美醫院', '09/21 柳營奇美醫院']) {
     assertIncludes(speaking, session, `/speaking hospital session ${session}`);
   }
-  if (/trAIgon/i.test(speaking)) fail('/speaking mentions trAIgon in the hospital-and-school-only version');
+  // Dawson's own meetup may appear only in the community list, never as a host unit or teaching session.
+  if (/trAIgon|踹共/i.test(speaking.replace(/<ul class="sp-community"[^>]*>.*?<\/ul>/s, ''))) fail('/speaking mentions trAIgon outside the community talks list');
   if (/\/speaking\/[^"]+\.jpg/.test(speaking)) fail('/speaking still references JPG public speaking images');
   const speakingWebpImages = Array.from(speaking.matchAll(/<img[^>]+src="(\/speaking\/[^"]+\.webp)"[^>]*>/g));
   const lecturePhotoFigures = speaking.match(/<figure class="sp-shot"[^>]*>/g) ?? [];
@@ -890,7 +891,7 @@ if (!existsSync(outDir)) {
   const { sessions, venues, attendees } = TEACHING_TOTALS;
   const credentialPages: Array<[string, string, string[]]> = [
     ['/', home, [`${YEARS_OF_EXPERIENCE} 年軟體開發經驗`, `${sessions}場`, `${attendees}人次`, `${sessions} 場授課與分享`, `${venues} 個單位`, `${attendees} 人次`]],
-    ['/speaking', speaking, [`合作單位${venues}`, `授課與分享${sessions}`, `累積人次${attendees}`, ...ENGAGEMENT_KINDS, ...LIGHTNING_TALKS.map(t => t.title), ...ENGAGEMENTS.flatMap(e => e.sessions ?? [])]],
+    ['/speaking', speaking, [`合作單位${venues}`, `授課與分享${sessions}`, `累積人次${attendees}`, ...ENGAGEMENT_KINDS, ...COMMUNITY_TALKS.flatMap(t => [t.venue, t.title]), ...ENGAGEMENTS.flatMap(e => e.sessions ?? [])]],
     ['/tech-profile', techProfile, [`${YEARS_OF_EXPERIENCE} 年工程資歷`, `${YEARS_OF_EXPERIENCE}年`, `${sessions} 場授課與分享`, `${attendees} 累積學員人次`]],
     ['/workflow-fit', readGenerated('workflow-fit/index.html'), [`${YEARS_OF_EXPERIENCE} 年全端與原生產品開發`]],
   ];

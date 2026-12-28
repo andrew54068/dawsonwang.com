@@ -184,17 +184,26 @@ export const ENGAGEMENTS: Engagement[] = [
   },
 ];
 
-export interface LightningTalk {
+export interface CommunityTalk {
   date: string;
   venue: string;
+  venueUrl?: string;
   title: string;
   deckUrl: string;
   day: number;
 }
 
-// Short community talks. Listed on /speaking but kept out of TEACHING_TOTALS:
-// a three-minute talk is not a teaching session.
-export const LIGHTNING_TALKS: LightningTalk[] = [
+// Community talks, newest first. Listed on /speaking but kept out of TEACHING_TOTALS:
+// a three-minute talk or a share at Dawson's own meetup is not a teaching session.
+export const COMMUNITY_TALKS: CommunityTalk[] = [
+  {
+    date: '2026-12-01',
+    venue: '踹共 AI 小聚',
+    venueUrl: 'https://traigon-meetup.traigon.workers.dev/',
+    title: '向 Grok Bot 高手學習 pstack',
+    deckUrl: 'https://sharing.dawsonwang.com/talks/MPhSJB5KuziuPAovLhCgSA/',
+    day: 312,
+  },
   {
     date: '2026-11-22',
     venue: 'Lenny’s Meetup Taipei',

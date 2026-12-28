@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { TEACHING_TOTALS } from '../data/credentials';
-import { ENGAGEMENTS, ENGAGEMENT_KINDS, LECTURE_SESSIONS, LIGHTNING_TALKS, PRINCIPLES, RECENT_HOSPITAL_SURVEY, type Attendance, type Engagement } from '../data/speaking';
+import { ENGAGEMENTS, ENGAGEMENT_KINDS, LECTURE_SESSIONS, COMMUNITY_TALKS, PRINCIPLES, RECENT_HOSPITAL_SURVEY, type Attendance, type Engagement } from '../data/speaking';
 import { SITE_URL, absoluteUrl, breadcrumbJsonLd } from '../lib/seo';
 
 // Curated course photos are resized into public/speaking/. They live in public/
@@ -47,7 +47,7 @@ const groups = ENGAGEMENT_KINDS.map(kind => {
   return { kind, items, sessions: items.reduce((sum, { engagement }) => sum + (engagement.sessions?.length ?? 1), 0) };
 });
 
-const lightningTalks = LIGHTNING_TALKS.map(talk => ({ ...talk, href: dayHref(talk.day, `lightning talk "${talk.title}"`) }));
+const communityTalks = COMMUNITY_TALKS.map(talk => ({ ...talk, href: dayHref(talk.day, `community talk "${talk.title}"`) }));
 
 const principles = PRINCIPLES.map(p => ({ ...p, href: dayHref(p.day, `principle "${p.title}"`) }));
 
@@ -261,13 +261,13 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
           </div>
           </div>
           ))}
-          {lightningTalks.length > 0 && (
+          {communityTalks.length > 0 && (
             <div class="sp-group">
-              <h3 class="sp-group-title">社群短講<span>不計入上方場次</span></h3>
-              <ul class="sp-lightning">
-                {lightningTalks.map(talk => (
+              <h3 class="sp-group-title">社群分享<span>不計入上方場次</span></h3>
+              <ul class="sp-community">
+                {communityTalks.map(talk => (
                   <li>
-                    <span>{talk.date.replaceAll('-', '/')} · {talk.venue}</span>
+                    <span>{talk.date.replaceAll('-', '/')} · {talk.venueUrl ? <a href={talk.venueUrl} rel="noopener" class="text-link">{talk.venue}</a> : talk.venue}</span>
                     <a href={talk.deckUrl} rel="noopener" class="text-link">{talk.title} <span aria-hidden="true">↗</span></a>
                     {talk.href && <a href={talk.href} class="text-link">Day {talk.day}</a>}
                   </li>
@@ -353,8 +353,8 @@ const speakingBreadcrumbJsonLd = breadcrumbJsonLd([
   .speaking-warm .sp-group + .sp-group { margin-top: clamp(36px, 4vw, 56px); }
   .speaking-warm .sp-group-title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-size: 1.6rem; }
   .speaking-warm .sp-group-title span { color: var(--leaf-text); font-size: 1rem; font-weight: 700; }
-  .speaking-warm .sp-lightning { display: grid; gap: 12px; }
-  .speaking-warm .sp-lightning li { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .speaking-warm .sp-community { display: grid; gap: 12px; }
+  .speaking-warm .sp-community li { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .speaking-warm .sp-engagement h4 { margin: 6px 0 0; font-family: var(--f-hand); font-weight: 700; line-height: 1.34; text-wrap: balance; font-size: 1.4rem; }
   .speaking-warm .sp-engagement h4 span { color: var(--muted); font-weight: 400; }
   .speaking-warm .sp-format { display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: var(--bubble); color: var(--leaf-text); font-weight: 700; font-size: .95rem; }
