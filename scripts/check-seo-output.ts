@@ -561,7 +561,8 @@ if (!existsSync(outDir)) {
   for (const session of ['06/27 奇美醫院總院', '07/04 奇美醫院總院', '07/16 柳營奇美醫院', '07/31 部立臺南醫院', '09/07 臺南新樓醫院', '09/17 佳里奇美醫院', '09/21 柳營奇美醫院']) {
     assertIncludes(speaking, session, `/speaking hospital session ${session}`);
   }
-  if (/trAIgon/i.test(speaking)) fail('/speaking mentions trAIgon in the hospital-and-school-only version');
+  // Dawson's own meetup may appear only in the community list, never as a host unit or teaching session.
+  if (/trAIgon|踹共/i.test(speaking.replace(/<ul class="sp-community"[^>]*>.*?<\/ul>/s, ''))) fail('/speaking mentions trAIgon outside the community talks list');
   if (/\/speaking\/[^"]+\.jpg/.test(speaking)) fail('/speaking still references JPG public speaking images');
   const speakingWebpImages = Array.from(speaking.matchAll(/<img[^>]+src="(\/speaking\/[^"]+\.webp)"[^>]*>/g));
   const lecturePhotoFigures = speaking.match(/<figure class="sp-shot"[^>]*>/g) ?? [];
